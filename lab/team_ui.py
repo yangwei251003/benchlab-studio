@@ -363,6 +363,18 @@ class TeamPages:
             self.team_page(folder)
         except (ValueError,OSError,RuntimeError) as exc:self.interrupted(str(exc))
 
+    def team_destination(self,folders):
+        """A live job owns the activity shortcut. Otherwise follow the item on screen."""
+        if self.team_busy() and self.team_job.folder in folders:
+            return self.team_job.folder
+        if self.screen in ("team","detail") and self.active in folders:
+            return self.active
+        if self.screen=="conversation" and self.session:
+            key=self.session.data.get("project")
+            for path in folders:
+                if path.name==key:return path
+        return folders[0] if folders else None
+
     def team_page(self,folder=None):
         if self.working or self.book.currentIndex()!=0:return
         running=self.team_job.folder if self.team_job else None
@@ -370,7 +382,7 @@ class TeamPages:
                        (f/TEAM/"journal.json").is_file() and f.resolve()==f and (f/"project.json").is_file()],
                        key=lambda f:(f/TEAM/"journal.json").stat().st_mtime,reverse=True)
         if running and running not in folders and running.exists():folders.insert(0,running)
-        if folder is None:folder=running or (folders[0] if folders else None)
+        if folder is None:folder=self.team_destination(folders)
         if folder and folder not in folders:folders.insert(0,folder)
         try:
             data=self.team_job.snapshot() if running and folder==running else state_for(folder) if folder else {}

@@ -1,6 +1,7 @@
 """Full offline Qt exercise. Only model replies are substituted. No probes, camera or account."""
 from pathlib import Path
 import os
+import shutil
 import sys
 import json
 import tempfile
@@ -229,6 +230,14 @@ def main():
     assert v.watch.cursor>1
     click(v.watch.back);assert v.watch.cursor is None
     assert check(p)[0]
+    # Visiting an older project must not show the most recent task's sign-offs.
+    other=p.parent/"998"
+    shutil.copytree(p,other,ignore=shutil.ignore_patterns("trial-*","lease","exports"))
+    os.utime(other/TEAM/"journal.json",(1_600_000_000,1_600_000_000))
+    for folder in (other,p):
+        w.detail(folder);flush()
+        w.nav["team"].click();flush()
+        assert w.team_view.folder==folder and not w.team_view.warning
     fn=p/"使用说明.md";fn.write_text("修改后的说明",encoding="utf8")
     w.nav["team"].click();flush()
     assert w.team_view.warning

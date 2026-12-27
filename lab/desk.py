@@ -782,7 +782,7 @@ class Desk(QMainWindow,SystemPages,TeamPages):
         self.active=folder
         l=self.page("detail","项目库    /    "+folder.name+"    /    进度与验收")
         info=status["info"];m=status["model"]
-        l.addLayout(row(label(info["name"],"pageHeading",True),None,
+        l.addLayout(row(label(info["name"],"pageHeading",True),
                      button("工程对话",lambda:self.engine_for(folder,chat=True),"","robot"),
                      button("打开工作区",lambda:self.engine_for(folder),"primary","arrow")))
         if info.get("goal"):l.addWidget(label(info["goal"],"deck",True))

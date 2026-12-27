@@ -20,6 +20,31 @@ from lab.workspace import read_json
 from lab.blackbox import pack
 from tools.crew_stub import BAD, CODE, PLAN, SPEC, Offline, batch
 
+
+def test_studio_shortcut_tracks_reopened_project_and_running_job(tmp_path):
+    from types import SimpleNamespace
+    from lab.team_ui import TeamPages
+    page=TeamPages()
+    earlier=tmp_path/"004"
+    latest=tmp_path/"005"
+    folders=[latest,earlier]
+    page.active=earlier
+    page.screen="detail"
+    page.team_job=SimpleNamespace(folder=latest,done=threading.Event())
+    assert page.team_destination(folders)==latest
+    page.team_job.done.set()
+    assert page.team_destination(folders)==earlier
+    page.team_job=None
+    page.screen="team"
+    assert page.team_destination(folders)==earlier
+    page.screen="conversation"
+    page.active=latest
+    page.session=SimpleNamespace(data={"project":earlier.name})
+    assert page.team_destination(folders)==earlier
+    page.session.data["project"]="../004"
+    assert page.team_destination(folders)==latest
+    assert page.team_destination([]) is None
+
 ARM=pytest.mark.skipif(not (available("unicorn") and find_program("arm-none-eabi-gcc")
                              and find_program("arm-none-eabi-nm")),reason="needs Arm and Unicorn")
 
