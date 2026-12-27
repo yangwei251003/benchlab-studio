@@ -1,0 +1,1 @@
+{"kind":"tag","version":2,"name":"1-Wire 身份识别转接板","goal":"用一颗 DS18B20+ 的 ROM 序列号绑定本机模块档案。单标签、3.3 V、PB5 开漏。外接模块不接入标签电源。","target":"STM32F103C8 / CB"}

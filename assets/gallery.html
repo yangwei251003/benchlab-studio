@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="BenchLab Studio 电子实验工作台。在线观察团队审查、比较板卡，拖动时钟回看已编译的目标程序。">
+<meta name="color-scheme" content="light">
+<title>BenchLab Studio · 电子实验工作台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122e34;--sub:#496361;--mint:#50e3b5;--green:#076859;--mist:#eef5f2;--muted:#bbd4d3}
+html{background:var(--mist);color:var(--ink);font:16px/1.72 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;scroll-behavior:smooth}
+body,h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #fe9c33;outline-offset:4px}
+.wrap{margin:auto;width:min(1200px,91vw)}
+.dark{background:#0d2a33;color:#fff;overflow:hidden;position:relative;isolation:isolate}
+.dark::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 78% 60%,#27766985,transparent 56%),radial-gradient(#5ce1ce30 .7px,transparent 1px) 50%/20px 20px;z-index:-1}
+nav,.brand,.ctas,footer,.strip,.kicker{display:flex;align-items:center}
+nav{gap:1.8rem;min-height:78px;border-bottom:1px solid #8cc5c349;font-size:.93rem}
+nav a{text-decoration:none;color:#e2f5ef}
+nav a:hover,footer a:hover{text-decoration:underline}
+.brand{margin-right:auto;font:700 1.23rem/1.4 system-ui;letter-spacing:-.04em;gap:10px;color:white;white-space:nowrap}
+.brand svg{width:34px;height:34px}
+.ghost{border:1px solid #9abfc188;padding:6px 15px;border-radius:30px}
+.hero,.board{display:grid;grid-template-columns: .82fr 1.18fr;gap:4.5%;align-items:center}
+.hero{padding:clamp(50px,6vw,84px) 0 clamp(52px,6vw,90px)}
+.kicker{color:var(--green);gap:10px;font-size:.85rem;letter-spacing:.08em;font-weight:650}
+.kicker svg{width:43px;height:18px}
+.hero .kicker{color:var(--mint)}
+h1{font-size:clamp(2.35rem,4.3vw,3.6rem);letter-spacing:-.04em;line-height:1.24;margin:20px 0}
+h1 span{color:var(--mint)}
+.lead{color:var(--muted);max-width:27rem;font-size:1.06rem}
+.ctas{gap:16px;margin-top:30px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:13px;text-decoration:none;font-weight:650;line-height:1.4;padding:14px 21px;border-radius:11px;background:var(--mint);color:#062e31}
+.btn:hover{background:#90f3d2}
+.ctas a:not(.btn){color:#e5faf8;font-size:.95rem}
+.frame{margin:0;display:block;position:relative;text-decoration:none;background:#163945;border:1px solid #507074;border-radius:20px;box-shadow: 0 22px 38px #011b2152;overflow:hidden}
+.frame img{display:block;width:100%;height:auto}
+.strip{min-height:48px;color:#e1f2f0;font-size:.88rem;padding:10px 18px;gap:8px;line-height:1.5;flex-wrap:wrap}
+.strip strong{margin-left:auto;color:var(--mint)}
+.lamp{display:block;width:8px;height:8px;border-radius:50%;background:#fdc16c}
+.frame:hover .strip{background:#20515c}
+main{padding:67px 0 46px}
+h2{font-size:clamp(1.65rem,2.6vw,2.32rem);line-height:1.35;margin:10px 0 15px;letter-spacing:-.04em}
+main p{color:var(--sub);max-width:49rem}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:30px 0 60px}
+.chart{display:block;background:#fff;border:1px solid #c9dcd6;border-radius:18px;padding:23px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.chart:hover{transform:translateY(-3px);box-shadow:0 10px 26px #153a3210;border-color:#72bbaa}
+.chart h3{font-size:1.32rem;line-height:1.38}
+.chart small{color:var(--sub);font-size:.89rem}
+.chart svg{width:100%;display:block;margin:19px 0;border-radius:9px;background:#102e39}
+.chart b{display:flex;justify-content:space-between;color:var(--green)}
+.board{border-top:1px solid #bfd7d1;padding-top:54px;grid-template-columns:1.18fr .82fr;gap:6%}
+.board .frame{background:white;border:1px solid #c3dbd3;box-shadow:none}
+.board .btn{background:var(--green);color:white;margin-top:22px}
+.board .btn:hover{background:#034d46}
+aside{font-size:.94rem;color:var(--sub);padding:22px 27px;border-left:4px solid #0e826c;background:white;margin-top:48px;border-radius:4px 12px 12px 4px}
+footer{justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.88rem;color:#456360;padding:0 0 32px}
+footer a{color:var(--green)}
+@media(max-width:960px){.hero,.board{grid-template-columns:1fr;gap:34px}.lead{max-width:39rem}.board .frame{order:2}.hero h1{font-size:clamp(2.45rem,6vw,3.7rem)}.charts{gap:12px}.chart{padding:16px}.chart h3{font-size:1.12rem}}
+@media(max-width:740px){.wrap{width:min(90%,600px)}.charts{grid-template-columns:1fr;margin-bottom:40px}.chart{padding:22px}main{padding:46px 0 28px}nav{gap:1rem;min-height:66px}nav a.guide{display:none}.brand{font-size:1.06rem}.brand svg{width:29px;height:29px}.ghost{padding:5px 11px;font-size:.86rem}.hero{padding:39px 0 40px}.hero h1{font-size:clamp(1.85rem,8.9vw,2.92rem);margin:16px 0}.ctas{gap:18px;margin-top:23px}.btn{padding:12px 15px}.lead{font-size:1rem}.kicker{font-size:.77rem}.strip{font-size:.77rem;padding:9px 12px}.board{padding-top:37px}.chart h3{font-size:1.25rem}aside{margin-top:35px;padding:16px 18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.chart{transition:none}.chart:hover{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pulse" viewBox="0 0 44 18"><path d="M1 10h12l4-8 6 14 4-10 3 4h13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+<symbol id="sample" viewBox="0 0 280 91"><path d="M0 16H280M0 36H280M0 56H280M0 76H280M28 0V91M84 0V91M140 0V91M196 0V91M252 0V91" stroke="#6297a0" opacity=".32"/><path d="M9 72H43V56H68V40H99V10H148V56H205V23H270" fill="none" stroke="#78d2e1" stroke-width="2.4"/><path d="M9 77H43V61H68V45H194V61H205V28H270" fill="none" stroke="#ffcc76" stroke-width="2.4"/><path d="M96 0V91M194 0V91" stroke="#ffcc76" stroke-dasharray="3 4" opacity=".9"/></symbol>
+</defs></svg>
+<header class="dark">
+<div class="wrap">
+<nav aria-label="主导航">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#50e3b5"/><g stroke="#0d353b" stroke-width="3" fill="none"><path d="M7 10H15L22 18H29M7 26H15L22 18"/><circle cx="7" cy="10" r="2"/><circle cx="7" cy="26" r="2"/><circle cx="29" cy="18" r="2"/></g></svg>BenchLab Studio</div>
+<a class="guide" href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/INSTALL.md">安装指南</a>
+<a class="ghost" href="https://github.com/yangwei251003/benchlab-studio">GitHub ↗</a>
+</nav>
+<div class="hero">
+<div>
+<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 电子实验工作台 · 3.3</div>
+<h1>和 AI 一起，<br><span>做一场电子实验</span></h1>
+<p class="lead">从一句需求开始，比较主控、核对接线。看六个工位怎样分工、退回修改，再拖动时间轴，检查程序的每一次响应。</p>
+<div class="ctas"><a class="btn" href="#signals">试试信号回放 <span aria-hidden="true">↓</span></a><a href="https://github.com/yangwei251003/benchlab-studio/releases/latest">下载工作台 ↗</a></div>
+</div>
+<a class="frame" href="studio.html">
+<img src="team.png" alt="桌面版协作工坊示例，六个角色在灯光下分工。打开脱敏协作记录">
+<div class="strip"><i class="lamp"></i> 协作工坊 · 事件回放 <strong>进入观察室 →</strong></div>
+</a>
+</div>
+</div>
+</header>
+<main class="wrap">
+<section id="signals">
+<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 01 / 信号实验</div>
+<h2>按住按键后，旋钮还管用吗？</h2>
+<p>同一份采样保持程序，分别在三块板的目标指令上运行。打开任一回放，找到按键生效的瞬间。继续拖动游标，比较旋钮原码与舵机脉宽。蓝线和黄线是操作示意，实际数据见回放。</p>
+<div class="charts">
+<a class="chart" href="pico.html"><h3>Raspberry Pi Pico</h3><small>3.3 V · 12 位采样 · Pico SDK</small><svg viewBox="0 0 280 91" aria-hidden="true"><use href="#sample"/></svg><b>查看 Pico 回放 <span>→</span></b></a>
+<a class="chart" href="uno.html"><h3>Arduino UNO R3</h3><small>5 V · 10 位采样 · Arduino CLI</small><svg viewBox="0 0 280 91" aria-hidden="true"><use href="#sample"/></svg><b>查看 UNO 回放 <span>→</span></b></a>
+<a class="chart" href="mega.html"><h3>Arduino Mega 2560</h3><small>5 V · 10 位采样 · Arduino CLI</small><svg viewBox="0 0 280 91" aria-hidden="true"><use href="#sample"/></svg><b>查看 Mega 回放 <span>→</span></b></a>
+</div>
+</section>
+<section class="board">
+<a class="frame" href="boards.png"><img src="boards.png" alt="主控比较，5 V、14 路输入时仅 Mega 2560 符合条件。打开大图" loading="lazy"></a>
+<div>
+<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 02 / 主控选择</div>
+<h2>十四路输入，哪块板接得下？</h2>
+<p>试着把条件限定为 5 V 和 14 路独立输入。在工作台支持的五种板卡中，Mega 2560 有足够的可用引脚，也符合电平要求。改成 3.3 V，结果就会改变。</p>
+<a class="btn" href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/BOARDS.md">查阅五种板卡与工具 <span aria-hidden="true">↗</span></a>
+</div>
+</section>
+<aside><strong>这里是只读演示。</strong> 浏览器展示本地保存的软件验证数据，工坊只重放脱敏事件。演示不使用账号、不连接设备，也不代表实物运行。创建工程、编译和模型协作需要在 Windows 桌面版进行。</aside>
+</main>
+<footer class="wrap"><span>BenchLab Studio · MIT</span><a href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/MULTI_BOARD_TESTS.md">查看软件验收与限制 ↗</a><a href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/INSTALL_AGENT.md">给本地 Agent 的安装提示词 ↗</a></footer>
+</body>
+</html>

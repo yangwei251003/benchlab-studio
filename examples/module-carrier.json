@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "type": "harness",
+  "modules": [
+    {
+      "name": "主控",
+      "model": "STM32F103C8T6 核心板",
+      "role": "提供已核对的低压逻辑电源，PB6 与 PB7 作为 I²C 接口。",
+      "mv": 3300,
+      "ma": 60,
+      "lo": 12,
+      "hi": 32,
+      "pins": [
+        [
+          "GND",
+          "GND",
+          "gnd"
+        ],
+        [
+          "3V3",
+          "VCC",
+          "source"
+        ],
+        [
+          "PB6",
+          "SCL",
+          "bus"
+        ],
+        [
+          "PB7",
+          "SDA",
+          "bus"
+        ]
+      ]
+    },
+    {
+      "name": "温湿度",
+      "model": "SHT31-DIS 3.3V 模块",
+      "role": "温湿度传感器。接收总线时钟，双向传递数据。",
+      "mv": 3300,
+      "ma": 8,
+      "lo": 9,
+      "hi": 32,
+      "pins": [
+        [
+          "GND",
+          "GND",
+          "gnd"
+        ],
+        [
+          "VDD",
+          "VCC",
+          "load"
+        ],
+        [
+          "SCL",
+          "SCL",
+          "bus"
+        ],
+        [
+          "SDA",
+          "SDA",
+          "bus"
+        ]
+      ]
+    },
+    {
+      "name": "显示",
+      "model": "SSD1306 3.3V I2C 模块",
+      "role": "预留测量结果显示接口。需另行实现显示驱动。",
+      "mv": 3300,
+      "ma": 30,
+      "lo": 8,
+      "hi": 24,
+      "pins": [
+        [
+          "GND",
+          "GND",
+          "gnd"
+        ],
+        [
+          "VCC",
+          "VCC",
+          "load"
+        ],
+        [
+          "SCL",
+          "SCL",
+          "bus"
+        ],
+        [
+          "SDA",
+          "SDA",
+          "bus"
+        ]
+      ]
+    }
+  ]
+}

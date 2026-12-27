@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="380" viewBox="0 0 840 380">
+<defs>
+ <linearGradient id="chip" x1="0%" x2="100%" y1="0%" y2="100%"><stop stop-color="#384d54"/><stop offset="1" stop-color="#142229"/></linearGradient>
+ <linearGradient id="pin"><stop stop-color="#8f6842"/><stop offset=".4" stop-color="#ffde92"/><stop offset="1" stop-color="#af834a"/></linearGradient>
+</defs>
+<rect width="840" height="380" rx="18" fill="#112b30"/>
+<g fill="none" stroke="#203d41" stroke-width="1">
+<path d="M25 12 V368"/><path d="M50 12 V368"/><path d="M75 12 V368"/><path d="M100 12 V368"/><path d="M125 12 V368"/><path d="M150 12 V368"/><path d="M175 12 V368"/><path d="M200 12 V368"/><path d="M225 12 V368"/><path d="M250 12 V368"/><path d="M275 12 V368"/><path d="M300 12 V368"/><path d="M325 12 V368"/><path d="M350 12 V368"/><path d="M375 12 V368"/><path d="M400 12 V368"/><path d="M425 12 V368"/><path d="M450 12 V368"/><path d="M475 12 V368"/><path d="M500 12 V368"/><path d="M525 12 V368"/><path d="M550 12 V368"/><path d="M575 12 V368"/><path d="M600 12 V368"/><path d="M625 12 V368"/><path d="M650 12 V368"/><path d="M675 12 V368"/><path d="M700 12 V368"/><path d="M725 12 V368"/><path d="M750 12 V368"/><path d="M775 12 V368"/><path d="M800 12 V368"/><path d="M825 12 V368"/>
+<path d="M12 25 H828"/><path d="M12 50 H828"/><path d="M12 75 H828"/><path d="M12 100 H828"/><path d="M12 125 H828"/><path d="M12 150 H828"/><path d="M12 175 H828"/><path d="M12 200 H828"/><path d="M12 225 H828"/><path d="M12 250 H828"/><path d="M12 275 H828"/><path d="M12 300 H828"/><path d="M12 325 H828"/><path d="M12 350 H828"/>
+</g>
+<g font-family="Consolas" font-size="16" fill="#9db9b9">
+ <text x="34" y="39" letter-spacing="2">01   /   SINGLE DROP</text><text x="658" y="39">3.3 V  ·  SWD</text>
+ <text x="37" y="348">HOST   /   GPIOB</text><text x="570" y="348">U1   /   TO-92   ·   28h</text>
+</g>
+<rect x="35" y="74" width="184" height="232" rx="11" fill="#154d49" stroke="#308276" stroke-width="2"/>
+<g fill="#9dd4be"><circle cx="51" cy="90" r="4"/><circle cx="51" cy="290" r="4"/></g>
+<g stroke="#34796c" stroke-width="2" fill="none"><path d="M80 132v-12l16 -16h38M95 136v-10l12 -12h26M106 184h33M96 222v28l12 12h27M84 222v40l10 10h39"/></g>
+<g stroke="#c7d7ce" stroke-width="6" stroke-dasharray="3 5" fill="none"><rect x="50" y="149" width="73" height="81"/></g>
+<rect x="53" y="151" width="67" height="77" rx="3" fill="url(#chip)" stroke="#0c2325"/>
+<circle cx="63" cy="160" r="2.5" fill="#829397"/>
+<g font-family="Consolas" font-weight="bold"><text x="66" y="186" font-size="17" fill="#d6e7dd">STM</text><text x="66" y="203" font-size="15" fill="#b5cac7">F103</text></g>
+<rect x="191" y="87" width="22" height="206" rx="4" fill="#113132"/>
+<g fill="url(#pin)"><rect x="196" y="96" width="12" height="12" rx="2"/><rect x="196" y="118" width="12" height="12" rx="2"/><rect x="196" y="140" width="12" height="12" rx="2"/><rect x="196" y="162" width="12" height="12" rx="2"/><rect x="196" y="184" width="12" height="12" rx="2"/><rect x="196" y="206" width="12" height="12" rx="2"/><rect x="196" y="228" width="12" height="12" rx="2"/><rect x="196" y="250" width="12" height="12" rx="2"/><rect x="196" y="272" width="12" height="12" rx="2"/></g>
+<g stroke-width="3.6" fill="none"><path d="M203 102 H622" stroke="#ff967e"/><path d="M203 190 H622" stroke="#59dfba"/><path d="M203 278 H622" stroke="#8cb8ef"/></g>
+<g fill="#e6f5f0" font-family="Consolas" font-size="20" font-weight="bold">
+<text x="146" y="109">3V3</text><text x="146" y="197">PB5</text><text x="146" y="285">GND</text></g>
+<g stroke-width="3" fill="none">
+<path d="M319 102v20l-8 4 16 8-16 8 16 8-16 8 16 8-8 4v20" stroke="#ffda93"/>
+<path d="M490 102v60M473 162h34M473 171h34M490 171v107" stroke="#c6d8dc"/>
+</g>
+<path d="M479 190 H501" fill="none" stroke="#112b30" stroke-width="8"/>
+<path d="M477 190 Q490 207 503 190" fill="none" stroke="#59dfba" stroke-width="3.6"/>
+<g fill="#ff967e"><circle cx="319" cy="102" r="6"/><circle cx="490" cy="102" r="6"/></g><circle cx="319" cy="190" r="6" fill="#59dfba"/><circle cx="490" cy="278" r="6" fill="#8cb8ef"/>
+<g font-family="Consolas" font-size="18" fill="#b5cccb">
+<text x="344" y="141">R1</text><text x="344" y="161" fill="#ffda93">4.7 kΩ</text><text x="504" y="227">C1</text><text x="504" y="248" fill="#e7f0ee">100 nF</text>
+<text x="247" y="88" fill="#ffab94">VDD</text><text x="247" y="176" fill="#59dfba">DQ</text><text x="247" y="264" fill="#a7cfff">GND</text></g>
+<rect x="618" y="74" width="184" height="232" rx="11" stroke="#698386" stroke-width="2" fill="url(#chip)"/>
+<g font-family="Consolas" font-size="21" font-weight="bold">
+<text x="644" y="110" fill="#ffab94">3   VDD</text><text x="644" y="198" fill="#59dfba">2   DQ</text><text x="644" y="286" fill="#a7cfff">1   GND</text>
+<text x="644" y="153" fill="#ffffff" font-size="24">DS18B20+</text></g>
+<g font-family="Consolas" font-size="15" fill="#9db9b9"><text x="644" y="234">ROM    64 bit</text></g>
+<g stroke="#152c32" stroke-width="3"><circle cx="618" cy="102" r="7" fill="#ff967e"/><circle cx="618" cy="190" r="7" fill="#59dfba"/><circle cx="618" cy="278" r="7" fill="#8cb8ef"/></g>
+</svg>

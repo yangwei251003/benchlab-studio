@@ -1,0 +1,23 @@
+名称,规格,数量,渠道,链接,备注
+STM32 最小系统板,F103C8T6 / CBT6,1,可复用,https://item.szlcsc.com/24005615.html,已有板优先。核对排针、电源与启动跳帽。
+ST-Link,SWD 下载器和线,1,可复用,https://s.taobao.com/search?q=ST%20Link%20V2%20SWD,核对库存。调试时用，随车运行取下。
+OLED 屏,0.96 英寸 SSD1306 · 3.3 V 四线,1,可复用,https://s.taobao.com/search?q=0.96%20OLED%20SSD1306%204pin%203.3V,核对库存。核对型号、针序与上拉后再接。
+常开按键,启停输入,1,可复用,https://s.taobao.com/search?q=%E5%B8%B8%E5%BC%80%20%E8%BD%BB%E8%A7%A6%20%E6%8C%89%E9%94%AE,核对库存。
+五路模拟循迹,QTR-MD-05A · #4245,1,Pololu,https://www.pololu.com/product/4245,3.3 V 模拟版，不能换 RC 输出。
+前向脉宽测距,Pololu #4071 · 130 cm,1,Pololu,https://www.pololu.com/product/4071,先买或确认这个关键件。缺货先跑仿真，换型号必须改驱动。
+电机驱动模块,TB6612FNG 双路 · 成品板,1,Pololu,https://www.pololu.com/product/713,低档按本地兼容板估算。买带 STBY 的模块，不买裸芯片。
+N20 电机,6 V · 100–130 rpm 低电流 · D 轴,2,按规格比价,https://s.taobao.com/search?q=N20%206V%20100%E8%BD%AC%20%E4%BD%8E%E5%8A%9F%E8%80%97%20%E9%87%91%E5%B1%9E%E5%87%8F%E9%80%9F%E7%94%B5%E6%9C%BA%203mm%20D%E8%BD%B4,国产预算，确认 6 V 堵转 ≤0.6 A/台。进口 #992 约 US$23.95/台，不含在此预算。
+车轮与尾轮,40 mm 轮对 + 万向滚珠,1,按规格比价,https://s.taobao.com/search?q=N20%2040mm%20D%E5%9E%8B%20%E8%BD%A6%E8%BD%AE%20%E4%B8%87%E5%90%91%E7%90%83%20%E6%94%AF%E6%9E%B6,核对轴孔和离地高度。
+位置舵机,MG90S · 非连续旋转,1,按规格比价,https://towerpro.com.tw/product/mg90s-3/,确认 5 V 供电及 3.3 V 信号兼容性。
+微动开关,常开触点 · 含低触发力载物开关,3,按规格比价,https://s.taobao.com/search?q=%E4%BD%8E%E8%A7%A6%E5%8F%91%E5%8A%9B%20%E5%BE%AE%E5%8A%A8%E5%BC%80%E5%85%B3%20%E9%95%BF%E6%9F%84%20%E5%B8%B8%E5%BC%80,上限、下限、托盘各 1 只。
+硬急停,自锁 · 2 个独立 NC · 额定直流 ≥ 5 V 3 A,1,按规格比价,https://s.taobao.com/search?q=%E6%80%A5%E5%81%9C%E5%BC%80%E5%85%B3%20%E5%8F%8C%E5%B8%B8%E9%97%AD%202NC%20%E8%87%AA%E9%94%81%20%E7%9B%B4%E6%B5%81%205A,一组切执行器，另一组给 PB5。不得混接。
+电源,成品 5 V / 3 A 受保护电源,1,按规格比价,https://s.taobao.com/search?q=5V%203A%20%E7%A8%B3%E5%8E%8B%20%E7%94%B5%E6%BA%90%20%E8%BF%87%E6%B5%81%E4%BF%9D%E6%8A%A4%20%E6%88%90%E5%93%81,桌面优先限流电源。移动时核对重量和线缆，不能使用裸电芯。
+动力线束,保险、分线端子、带极性插头及铜线,1,按规格比价,https://s.taobao.com/search?q=%E4%BD%8E%E5%8E%8B%20%E4%BF%9D%E9%99%A9%E5%BA%A7%20%E7%9B%B4%E6%B5%81%20%E7%AB%AF%E5%AD%90%2020AWG%20%E7%BA%BF%E6%9D%9F,额定值匹配实测电流，动力回路不走杜邦线。
+阻容包,1 kΩ、470 µF 10 V、104 两只,1,立创商城,https://item.szlcsc.com/754322.html,链接为电阻。电容另配。
+机架与导向,底盘、支架、4 柱、滑套和连杆,1,按规格比价,https://s.taobao.com/search?q=%E4%BA%9A%E5%85%8B%E5%8A%9B%20%E5%AE%9A%E5%88%B6%20%E6%BF%80%E5%85%89%20%E5%88%87%E5%89%B2%203mm%20%E5%AF%BC%E6%9F%B1%20%E9%93%9C%E6%9F%B1,先按实物量尺寸。估算含少量螺钉。
+货架与赛道,两站托轨、轻质货盘、14 mm 黑胶带,1,按规格比价,https://s.taobao.com/search?q=KT%E6%9D%BF%20%E6%B3%A1%E6%B2%AB%E6%9D%BF%20%E9%BB%91%E8%89%B2%E8%83%B6%E5%B8%A6%2014mm,可用包装盒和废板替代。
+400 孔面包板,30 列 A–J，间距 2.54 mm,1,立创商城,https://item.szlcsc.com/94717.html,面包板 · 只走信号和小电流逻辑电源。
+跳线包,短杜邦线、扎带、标签纸,1,按规格比价,https://s.taobao.com/search?q=%E6%9D%9C%E9%82%A6%E7%BA%BF%2010cm%20%E5%85%AC%E6%AF%8D%20%E5%85%AC%E5%85%AC%2080%E6%A0%B9,面包板 · 根数按接线表。车上使用前做应力释放。
+信号转接板,76.2 × 30.48 mm · 小批打样一单,1,按规格比价,https://www.jlc.com/mkt/szpcb,PCB · 低档假设满足优惠条件。按整单计，不摊到单片。
+焊接线束,2.54 排针、带锁插头、短线及辅料,1,按规格比价,https://s.taobao.com/search?q=2.54%20%E6%8E%92%E9%92%88%20%E6%8E%A5%E6%8F%92%E4%BB%B6%20%E9%A2%84%E5%8E%8B%E7%AB%AF%E5%AD%90%E7%BA%BF,PCB · 按焊盘表逐孔焊接，先做电气检查。
+运费预留,按合单及国内转售估算,1,预算,,不含国际直邮、进口税、焊接工具和可选串口。

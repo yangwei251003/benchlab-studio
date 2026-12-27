@@ -1,0 +1,17 @@
+315 files / 370 pages / 3120 links / 0 flags
+PASS examples and handovers
+Verified chapter targets [5, 13, 21, 29, 37, 46, 55, 66, 77, 89, 100, 108, 116, 125, 134, 156]
+PASS 19 PDF files / 370 pages / 3120 links
+PASS BenchLab-Studio-Examples.zip 55 files 44907110 5cd709840a6125b5533ac9d1872b480e4264a6373e77fc1a1ac24bb74240a8a8
+
+PASS 001 => 003 5/6 ARM 功能仿真通过  ·  有效标签 / CRC 错误 / 未接标签 / 总线低电平。未测实物及时序
+PASS 002 => 004 5/6 ARM 仿真通过  ·  89 项  ·  返航 37.16 s  ·  虚拟写入与启动通过
+PASS 003 => 005 5/6 直流扫描通过 · 101 点 · 输出 1.875 V
+PASS 004 => 006 5/6 RC 瞬态通过 · 501 点 · 159.15 Hz
+PASS 005 => 007 5/6 ARM 仿真通过 · 9 帧 · 5 组检查
+PASS 006 => 008 5/6 ARM 仿真通过 · 579 帧 · 4 组检查
+PASS 007 => 009 5/6 ARM 仿真通过 · 300 帧 · 4 组检查
+PASS 008 => 010 5/6 转接板通断仿真通过 · 66 对端点 · 18 个单故障
+group {'003': '011', '004': '012', '006': '013'} {'source': '011.OUT', 'sink': '012'}
+PASS group rebuilt 881 points / 57 pages
+PASS all 8 handovers and 3-module system / fully offline / no hardware or account

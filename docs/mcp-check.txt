@@ -1,0 +1,11 @@
+MCP 2025-11-25 benchlab
+PASS calculate
+PASS calculate
+PASS catalog
+PASS compare
+PASS inspect_circuit
+PASS rejects pin conflicts
+PASS no project creation
+PASS project Skill benchlab / skills/list
+PASS Codex app-server / mcpServerStatus/list / 4 tools
+PASS temporary configuration only / no account or model request

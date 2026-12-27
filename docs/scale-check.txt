@@ -1,0 +1,17 @@
+Source workspace
+2.12s created 50 / 50 individually priced
+12.45s 50 software verifications / no field approvals
+17.67s one changed board => 49 / repaired => 50
+27.64s 50 distinct copies / same cost / 0 transferred approvals
+39.66s 50 reverified / 881 samples match
+62.30s 100 assembly chapters / 836 pages / 4579 checked internal links
+62.31s PASS 50 independent projects / local checks without external EDA
+
+Independent installed copy
+1.92s created 50 / 50 individually priced
+11.12s 50 software verifications / no field approvals
+16.34s one changed board => 49 / repaired => 50
+25.66s 50 distinct copies / same cost / 0 transferred approvals
+35.24s 50 reverified / 881 samples match
+50.36s 100 assembly chapters / 836 pages / 4579 checked internal links
+50.36s PASS 50 independent projects / local checks without external EDA

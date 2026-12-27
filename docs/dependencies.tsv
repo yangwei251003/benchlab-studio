@@ -1,0 +1,51 @@
+package	installed	declared_by	metadata_only
+annotated-types	0.8.0	mcp	MIT
+anyio	4.16.0	mcp	MIT
+attrs	26.1.0	mcp	MIT
+certifi	2026.11.20	mcp	MPL-2.0
+cffi	2.1.1	lab,mcp	MIT-0
+click	8.5.1	mcp	BSD-3-Clause
+colorama	0.4.6	dev	BSD License
+comtypes	1.5.1	lab	MIT
+cryptography	51.0.1	mcp	Apache-2.0 OR BSD-3-Clause
+glcontext	3.3.0	lab	MIT
+h11	0.16.0	mcp	MIT
+httpcore	1.0.9	mcp	BSD-3-Clause
+httpx	0.29.0	mcp	BSD-3-Clause
+httpx-sse	0.4.3	mcp	MIT
+idna	3.22	mcp	BSD-3-Clause
+iniconfig	2.3.1	dev	MIT
+jsonschema	4.26.0	mcp	MIT
+jsonschema-specifications	2025.9.1	mcp	MIT
+Markdown	3.7	core	BSD 3-Clause License
+mcp	1.30.0	mcp	MIT
+moderngl	5.12.0	lab	MIT
+numpy	2.4.4	core	BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+opencv-python	4.13.0.92	lab	Apache 2.0
+packaging	26.4	dev	Apache-2.0 OR BSD-2-Clause
+pluggy	1.7.0	dev	MIT
+pycparser	3.12	lab,mcp	BSD-3-Clause
+pydantic	2.14.4	mcp	MIT
+pydantic-settings	2.16.4	mcp	MIT
+pydantic_core	2.50.5	mcp	MIT
+pygrabber	0.2	lab	MIT
+PyJWT	2.15.1	mcp	MIT
+PyMuPDF	1.28.2	dev	Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License
+pypdf	7.4.2	core	BSD-3-Clause
+pyserial	3.5	lab	BSD
+PySide6-Essentials	6.12.1	core	LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+pytest	8.3.4	dev	MIT
+python-dotenv	1.2.5	mcp	BSD-3-Clause
+python-multipart	0.0.37	mcp	Apache-2.0
+pywin32	312	mcp	PSF
+referencing	0.37.0	mcp	MIT
+rpds-py	2026.12.2	mcp	MIT
+shapely	2.1.2	core	BSD 3-Clause
+shiboken6	6.12.1	core	LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+sounddevice	0.5.6	lab	MIT
+sse-starlette	4.0.2	mcp	BSD-3-Clause
+starlette	1.11.2	mcp	BSD-3-Clause
+typing-inspection	0.4.5	mcp	MIT
+typing_extensions	4.16.0	mcp	PSF-2.0
+unicorn	2.1.4	lab	BSD License
+uvicorn	0.58.0	mcp	BSD-3-Clause

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "type": "controller",
+  "device": "STM32F103C8/CB",
+  "input": { "kind": "button", "pin": "PA3" },
+  "outputs": [
+    { "pin": "PB8", "label": "上料", "color": "amber" },
+    { "pin": "PA6", "label": "校验", "color": "red" },
+    { "pin": "PB0", "label": "就绪", "color": "green" },
+    { "pin": "PB11", "label": "完成", "color": "green" }
+  ],
+  "states": [
+    { "label": "等待启动", "on": [], "when": "pressed", "value": 60, "goto": 2 },
+    { "label": "就绪", "on": [0, 1, 2], "when": "after", "value": 840, "goto": 4 },
+    { "label": "上料", "on": [0], "when": "after", "value": 1200, "goto": 3 },
+    { "label": "校验", "on": [0, 1], "when": "after", "value": 650, "goto": 1 },
+    { "label": "完成后等松手", "on": [3], "when": "released", "value": 40, "goto": 0 }
+  ]
+}

@@ -1,0 +1,6 @@
+PySide6-Essentials==6.12.1
+shiboken6==6.12.1
+Markdown==3.7
+numpy==2.4.4
+shapely==2.1.2
+pypdf==7.4.2

@@ -1,0 +1,221 @@
+{
+  "version": 2,
+  "kind": "tag",
+  "cols": 17,
+  "modules": {
+    "host": {
+      "label": "主控",
+      "title": "STM32F103C8 / CB",
+      "role": "PB5 开漏读取芯片出厂序列号，按 ROM 绑定本地器件。",
+      "check": "先核对丝印、BOOT0=0。上电后看程序心跳是否连续增加。",
+      "pins": "按开发板丝印接线，排针在图中按功能重排。",
+      "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"
+    },
+    "link": {
+      "label": "ST-Link",
+      "title": "SWD 下载器",
+      "role": "下载和校验固件，读主控心跳。仅调试时接入。",
+      "check": "只接一个下载器。先核对探针电源脚性质，严禁两路供电。",
+      "pins": "DIO / CLK / GND · VTref 仅用于有独立参考输入的探针",
+      "url": ""
+    },
+    "panel": {
+      "label": "信号板",
+      "title": "信号分配与检修",
+      "role": "面包板便于逐点排查，PCB 固化同一组网络。两版按端点一一对应。",
+      "check": "断电测通断。面对元件面，A 在上，列号从左向右递增。",
+      "pins": "2.54 mm 节距",
+      "url": ""
+    },
+    "tag": {
+      "label": "身份芯片",
+      "title": "DS18B20+ · TO-92",
+      "role": "只读唯一 64 位 ROM，用它在本地查找绑定的器件档案。",
+      "check": "面包板正向看，平面印字朝向 E 排。PCB 顶面看，平面朝 J1。按手册确认 1 脚。",
+      "pins": "1 GND · 2 DQ · 3 VDD",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf"
+    },
+    "pull": {
+      "label": "上拉电阻",
+      "title": "R1 · 4.7 kΩ",
+      "role": "开漏数据线上拉到 3.3 V，主控释放总线后电平应回高。",
+      "check": "断电测电阻，避免看错色环。引脚无方向。",
+      "pins": "DQ 与 3V3 之间",
+      "url": ""
+    },
+    "cap": {
+      "label": "去耦电容",
+      "title": "C1 · 100 nF",
+      "role": "靠近芯片两端，缓冲电源扰动。",
+      "check": "选择标 104 的无极性瓷片，脚距 5.08 mm。",
+      "pins": "GND 与 3V3 之间",
+      "url": ""
+    },
+    "power": {
+      "label": "供电",
+      "title": "单路限流 5 V",
+      "role": "开发板经 USB 单路供电，板上稳压器提供 3.3 V。",
+      "check": "先核对板卡供电说明。禁止再从 ST-Link 向目标供电。",
+      "pins": "开发板 USB 输入",
+      "url": ""
+    }
+  },
+  "pads": {
+    "A8": "J1.1",
+    "A9": "J1.2",
+    "A10": "J1.3",
+    "B8": "C1.1",
+    "B10": "C1.2",
+    "D8": "U1.1",
+    "D9": "U1.2",
+    "D10": "U1.3",
+    "C9": "R1.1",
+    "C13": "R1.2"
+  },
+  "leads": [
+    {
+      "group": "供电",
+      "net": "USB",
+      "src": "power:USB",
+      "dst": "host:USB",
+      "tip": "先断电接好其余部分，检查无误再接通。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "主控",
+      "net": "GND",
+      "src": "host:GND",
+      "dst": "@A8",
+      "tip": "PCB 版在 J1 插排针，按丝印从 1 脚依次核对。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "芯片",
+      "net": "GND",
+      "src": "@D8",
+      "dst": "tag:1 GND",
+      "tip": "TO-92 裸芯片需展脚，避免根部受力。",
+      "scope": "both",
+      "op": "插脚"
+    },
+    {
+      "group": "主控",
+      "net": "DQ",
+      "src": "host:PB5",
+      "dst": "@A9",
+      "tip": "PCB 版在 J1 插排针，按丝印从 1 脚依次核对。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "芯片",
+      "net": "DQ",
+      "src": "@D9",
+      "dst": "tag:2 DQ",
+      "tip": "TO-92 裸芯片需展脚，避免根部受力。",
+      "scope": "both",
+      "op": "插脚"
+    },
+    {
+      "group": "主控",
+      "net": "3V3",
+      "src": "host:3V3",
+      "dst": "@A10",
+      "tip": "PCB 版在 J1 插排针，按丝印从 1 脚依次核对。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "芯片",
+      "net": "3V3",
+      "src": "@D10",
+      "dst": "tag:3 VDD",
+      "tip": "TO-92 裸芯片需展脚，避免根部受力。",
+      "scope": "both",
+      "op": "插脚"
+    },
+    {
+      "group": "阻容",
+      "net": "GND",
+      "src": "cap:1",
+      "dst": "@B8",
+      "tip": "每个孔只用一次。",
+      "scope": "both",
+      "op": "插脚"
+    },
+    {
+      "group": "阻容",
+      "net": "3V3",
+      "src": "cap:2",
+      "dst": "@B10",
+      "tip": "每个孔只用一次。",
+      "scope": "both",
+      "op": "插脚"
+    },
+    {
+      "group": "阻容",
+      "net": "DQ",
+      "src": "pull:1",
+      "dst": "@C9",
+      "tip": "每个孔只用一次。",
+      "scope": "both",
+      "op": "插脚"
+    },
+    {
+      "group": "阻容",
+      "net": "3V3",
+      "src": "pull:2",
+      "dst": "@C13",
+      "tip": "每个孔只用一次。",
+      "scope": "both",
+      "op": "插脚"
+    },
+    {
+      "group": "阻容",
+      "net": "3V3",
+      "src": "@A13",
+      "dst": "@E10",
+      "tip": "接通 R1 的上拉端。PCB 已走铜。",
+      "scope": "bb",
+      "op": "接线"
+    },
+    {
+      "group": "调试",
+      "net": "SWDIO",
+      "src": "link:SWDIO",
+      "dst": "host:PA13",
+      "tip": "调试数据。",
+      "scope": "both",
+      "op": "下载"
+    },
+    {
+      "group": "调试",
+      "net": "SWCLK",
+      "src": "link:SWCLK",
+      "dst": "host:PA14",
+      "tip": "调试时钟。",
+      "scope": "both",
+      "op": "下载"
+    },
+    {
+      "group": "调试",
+      "net": "GND",
+      "src": "link:GND",
+      "dst": "host:GND",
+      "tip": "共地，先接地，再接信号。",
+      "scope": "both",
+      "op": "下载"
+    },
+    {
+      "group": "调试",
+      "net": "3V3",
+      "src": "link:VTref 输入",
+      "dst": "host:3V3",
+      "tip": "仅探针明确标为目标参考电压输入时连接。若是 3V3 输出，保持悬空。",
+      "scope": "both",
+      "op": "按需"
+    }
+  ]
+}

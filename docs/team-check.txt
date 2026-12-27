@@ -1,0 +1,132 @@
+BenchLab Studio 3.2.0 · Windows 11 x64 · CPython 3.12.6
+2026-12-27  本机隔离工作区    tools/accept.ps1
+Qt 工坊测试代替模型回复。编译和仿真使用实际软件。未调用硬件。
+真实模型任务与后续离线回放界面抽查另见 docs/TESTS.md。
+
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+..........................................................               [100%]
+274 passed in 331.70s (0:05:31)
+captured welcome 1360 824
+captured compact 1024 660
+captured lesson 1360 824
+captured logic 1360 824
+captured options 1360 824
+captured parameters 1040 730
+PASS form editing / validation / JSON / RC preview
+captured verified 1360 824
+captured revision 980 685
+PASS editor / compare / restore / protected headers
+captured signal 1360 824
+captured network 1360 824
+captured wiring 1360 824
+captured passive 1360 824
+captured library 1360 824
+captured joint 960 685
+captured systems 1360 824
+PASS two-variant PDF atlas / 4 chapters / navigation
+PASS systems and repeat verification
+captured environment 1360 824
+PASS first use / quick / compare / control / RC / workspace / diagnostics
+PASS reopen / persistent history
+captured group-import 1360 824
+PASS system handover / independent identifiers / pending evidence
+captured bridge 1360 824
+PASS resistor bridge / branch / rebalance / study handoff
+CREW PASS | preview before final reply, early criteria, revocation, milestones, 4 workers, 2 boards, 7 gates, role focus, zoom, cinema, weather, replay, de-identified HTML, navigation, damaged firmware repaired, stale snapshot detected
+PASS carrier RGB readback, USB, display and bridge terminal markers
+PASS: open instrument, real compile and trace, invalidation, dual drawings, PDF and three resolutions
+PASS handbook / CLI from blank F103 to HTML and verified re-import ARM 仿真通过 · 2 个场景 · 22 帧 · 9 项断言
+captured carrier-form 1040 730
+captured fanout-result 1360 824
+captured fanout-assembly-0 1360 824
+captured fanout-map-0 1360 824
+fanout bb 12 rows
+fanout bb 8 PDF pages
+captured fanout-assembly-1 1360 824
+captured fanout-map-1 1360 824
+fanout pcb 12 rows
+fanout pcb 8 PDF pages
+fanout 转接板通断仿真通过 · 66 对端点 · 18 个单故障 roundtrip PASS
+captured loaded-result 1360 824
+captured loaded-assembly-0 1360 824
+captured loaded-map-0 1360 824
+loaded bb 7 rows
+loaded bb 8 PDF pages
+captured loaded-assembly-1 1360 824
+captured loaded-map-1 1360 824
+loaded pcb 7 rows
+loaded pcb 8 PDF pages
+loaded 直流扫描通过 · 101 点 · 输出 1.875 V roundtrip PASS
+captured night-result 1360 824
+captured night-assembly-0 1360 824
+captured night-map-0 1360 824
+night bb 15 rows
+night bb 9 PDF pages
+captured night-assembly-1 1360 824
+captured night-map-1 1360 824
+night pcb 13 rows
+night pcb 9 PDF pages
+night ARM 仿真通过 · 9 帧 · 5 组检查 roundtrip PASS
+captured four-stage-result 1360 824
+captured four-stage-assembly-0 1360 824
+captured four-stage-map-0 1360 824
+four-stage bb 25 rows
+four-stage bb 12 PDF pages
+captured four-stage-assembly-1 1360 824
+captured four-stage-map-1 1360 824
+four-stage pcb 21 rows
+four-stage pcb 11 PDF pages
+four-stage ARM 仿真通过 · 300 帧 · 4 组检查 roundtrip PASS
+隔离镜头、本地取点、明暗检测 亮度范围 17–230 / 255，检测到 11 次明暗切换。环境光和曝光也会影响读数
+整机、追线、缩放、照片与对话
+步骤逐图渲染与进度 agv bb 84
+步骤逐图渲染与进度 agv pcb 82
+双版预算、筛选与手填价格
+GUI 完整重编译、EDA、ARM 离线自检和虚拟写入 ARM 仿真通过  ·  89 项  ·  返航 37.16 s  ·  虚拟写入与启动通过
+实际界面  障碍、暂停、单步、急停回查、舵机三档和正常全程 [[10, '就绪', 505.0, 200.0], [340, '前往 A 站', 505.0, 200.0], [5610, '抬起货盘', 1087.3, 200.0], [7040, '前往 B 站', 1090.4, 200.0], [22690, '放下货盘', 797.8, 730.0], [24100, '返回 H 站', 795.1, 730.0], [37160, '任务完成', 497.4, 200.2]]
+指南目录、尺寸与独立现场表 10
+试车回放和曲线导出 58 197
+信号回放、定位、隔离标定 通过
+步骤逐图渲染与进度 tag bb 16
+步骤逐图渲染与进度 tag pcb 15
+图纸更新、失效检测、旧项目兼容、新项目对话写图 通过
+GUI PASS
+面包板 网格 212004 独立选中 21 动画、导出、接线跳转通过
+PCB 网格 227672 独立选中 21 动画、导出、接线跳转通过
+ORBIT PASS
+PASS main.start / desktop / 13 handbook pages / copy prompt / missing document
+PASS    second launch reaches the same instance
+001 面包板装配图册.pdf 9 页 44 处内部跳转
+001 PCB装配图册.pdf 9 页 42 处内部跳转
+002 面包板装配图册.pdf 22 页 351 处内部跳转
+面包板 线号 84 待购行数 16 (442, 823)
+002 PCB装配图册.pdf 22 页 345 处内部跳转
+PCB 线号 82 待购行数 16 (444, 863)
+002 A4原尺寸放样模板.pdf 6 页 0 处内部跳转
+全程回放 197 帧，最后状态 任务完成 B
+PDF / PNG / CSV PASS
+BENCHLAB STUDIO 3 ACCEPTANCE PASS
+
+独立 Python MCP 客户端    tools/mcp_check.py
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+MCP 2025-11-25 benchlab
+PASS calculate
+PASS calculate
+PASS catalog
+PASS compare
+PASS inspect_circuit
+PASS rejects pin conflicts
+PASS no project creation
+
+临时宿主配置    tools/host_check.py
+PASS project Skill benchlab / skills/list
+PASS Codex app-server / mcpServerStatus/list / 4 tools
+PASS temporary configuration only / no account or model request

@@ -1,0 +1,1002 @@
+{
+  "version": 2,
+  "kind": "agv",
+  "cols": 30,
+  "modules": {
+    "host": {
+      "label": "主控",
+      "title": "STM32F103C8 / CB",
+      "role": "读取传感器并执行 10 ms 控制循环，输出行走、升降和显示命令。",
+      "check": "先核对丝印、BOOT0=0。上电后看程序心跳是否连续增加。",
+      "pins": "按开发板丝印接线，排针在图中按功能重排。",
+      "url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"
+    },
+    "link": {
+      "label": "ST-Link",
+      "title": "SWD 下载器",
+      "role": "下载和校验固件，读主控心跳。仅调试时接入。",
+      "check": "只接一个下载器。先核对探针电源脚性质，严禁两路供电。",
+      "pins": "DIO / CLK / GND · VTref 仅用于有独立参考输入的探针",
+      "url": ""
+    },
+    "panel": {
+      "label": "信号板",
+      "title": "信号分配与检修",
+      "role": "面包板便于逐点排查，PCB 固化同一组网络。两版按端点一一对应。",
+      "check": "断电测通断。面对元件面，A 在上，列号从左向右递增。",
+      "pins": "面包板孔距 2.54 mm。PCB 列距 2.54 mm，行距 5.08 mm。",
+      "url": ""
+    },
+    "power": {
+      "label": "供电",
+      "title": "5 V 主电源",
+      "role": "一组受保护、限流的 5 V 电源分成逻辑和执行器两路。星形回流，动力不穿过信号板。",
+      "check": "先测空载极性和 5 V 输出，再测负载电压。开发板稳压器必须能带外设，不能从 ST-Link 取电。",
+      "pins": "5 V / 3 A 起，按实测峰值留裕量",
+      "url": ""
+    },
+    "stop": {
+      "label": "硬急停",
+      "title": "两组独立常闭触点",
+      "role": "一组物理切断驱动与舵机电源。另一组让 PB5 读到断开，触发锁定。",
+      "check": "断电按下后两对触点应各自断开且相互绝缘。松开不会自动重启。",
+      "pins": "A 组切电 · B 组信号 · 禁止交叉接线",
+      "url": ""
+    },
+    "line": {
+      "label": "五路循迹",
+      "title": "QTR-MD-05A",
+      "role": "从车体向前看，左至右五路模拟值定位黑线。全黑横标用来识别到站。",
+      "check": "离地起点约 5 mm。白底与黑胶带分别读取五路，检查白低黑高和顺序。",
+      "pins": "3.3 V · OUT 1–5 接 PA0–PA4 · CTRL 默认",
+      "url": "https://www.pololu.com/product/4245"
+    },
+    "range": {
+      "label": "前向测距",
+      "title": "Pololu 4071",
+      "role": "测前方障碍。低于 220 mm 停车，连续 350 ms 达到 280 mm 才恢复。",
+      "check": "测试近、远物体和拔线三种状态。2 ms 无目标脉冲有效，无脉冲禁止行走。",
+      "pins": "3.3 V · OUT → PB8 / TIM4 CH3",
+      "url": "https://www.pololu.com/product/4071"
+    },
+    "display": {
+      "label": "状态屏",
+      "title": "0.96″ OLED · SSD1306",
+      "role": "显示任务阶段、载货、站点数、状态码和左右轮输出。",
+      "check": "使用 3.3 V 四线 I²C 模块，实物针序以丝印为准。确认模块上拉到 3.3 V。",
+      "pins": "PB6 SCL · PB7 SDA · 0x3C 或 0x3D",
+      "url": "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf"
+    },
+    "drive": {
+      "label": "电机驱动",
+      "title": "TB6612FNG 双桥",
+      "role": "将主控的方向和 PWM 转成左右轮电流。待机或故障时 STBY 拉低，车辆仍可能滑行。",
+      "check": "第一次架空车轮。两侧前进时车轮接地点均向车尾转。某侧反转时断电对调该电机两线。",
+      "pins": "VCC 3.3 V · VM 5 V · 共地",
+      "url": "https://www.pololu.com/product/713"
+    },
+    "motorL": {
+      "label": "左驱动轮",
+      "title": "左侧 N20 减速电机",
+      "role": "把驱动通道 A 的 PWM 转成轮速。两轮差速控制转弯。",
+      "check": "6 V 低电流减速电机，5 V 试运转。核对堵转参数，不能靠堵转测额定电流。",
+      "pins": "3 mm D 轴 · 轮径约 40 mm",
+      "url": "https://www.pololu.com/product/992"
+    },
+    "motorR": {
+      "label": "右驱动轮",
+      "title": "右侧 N20 减速电机",
+      "role": "把驱动通道 B 的 PWM 转成轮速。两轮差速控制转弯。",
+      "check": "6 V 低电流减速电机，5 V 试运转。核对堵转参数，不能靠堵转测额定电流。",
+      "pins": "3 mm D 轴 · 轮径约 40 mm",
+      "url": "https://www.pololu.com/product/992"
+    },
+    "lift": {
+      "label": "升降机构",
+      "title": "MG90S 位置舵机",
+      "role": "曲柄销沿水平槽滑动，带动导向托盘上下约 12 mm。目标为轻质演示货物。",
+      "check": "空载、拆连杆先校中位。初始范围 1200–1800 µs，检查机械行程，不可顶死。",
+      "pins": "50 Hz · PA8 · 橙信号、红电源、棕地，以实物为准",
+      "url": "https://towerpro.com.tw/product/mg90s-3/"
+    },
+    "low": {
+      "label": "下限位",
+      "title": "下限位微动开关",
+      "role": "低位到位时闭合。空车出发和卸货返回前需要此信号。",
+      "check": "按下时 PB14 变低。上下限同时有效为故障。",
+      "pins": "COM / NO",
+      "url": ""
+    },
+    "high": {
+      "label": "上限位",
+      "title": "上限位微动开关",
+      "role": "上升到位时闭合，停在实际行程处。",
+      "check": "按下时 PB15 变低。未到位不许带货出发。",
+      "pins": "COM / NO",
+      "url": ""
+    },
+    "weight": {
+      "label": "载物开关",
+      "title": "托盘微动开关",
+      "role": "检测有无货物，不测重量。取货后必须闭合，卸货后必须释放。",
+      "check": "轻按托盘时 PB9 变低；请使用低触发力开关。",
+      "pins": "COM / NO",
+      "url": ""
+    },
+    "key": {
+      "label": "启停按键",
+      "title": "常开瞬时按键",
+      "role": "归位且空载就绪后，短按发车。途中短按暂停，再按恢复。",
+      "check": "按下 PB11 为低。软件按钮不能替代物理急停。",
+      "pins": "对角或实测跨组的两个引脚",
+      "url": ""
+    },
+    "uart": {
+      "label": "串口",
+      "title": "可选 USB 转串口",
+      "role": "从主控单向接收 BL2 遥测。运行检测页可读回现场状态。",
+      "check": "3.3 V TTL，115200 8N1。只接 RX 和 GND，不接 TX、VCC。",
+      "pins": "PA9 → RX",
+      "url": ""
+    },
+    "filter": {
+      "label": "信号电阻",
+      "title": "R1 · 1 kΩ",
+      "role": "串在舵机信号线上，限制异常电流。它不能做逻辑电平转换。",
+      "check": "确认舵机能识别 3.3 V 高电平。不能识别请先改版加缓冲。",
+      "pins": "C24 / C28 · 无极性",
+      "url": ""
+    },
+    "pallet": {
+      "label": "货盘与货架",
+      "title": "穿越式货架",
+      "role": "低位从货盘下面穿入，抬起取货。到 B 站后下降，货盘留在左右托轨上。",
+      "check": "先用空纸盒和手动推车检查间隙，不上重物。",
+      "pins": "两侧托轨 · 中间净宽 164 mm · 轻质模型",
+      "url": ""
+    },
+    "cap": {
+      "label": "电源去耦",
+      "title": "C1–C3",
+      "role": "执行器附近加电解储能，两个有刷电机端分别并瓷片抑制尖峰。",
+      "check": "C1 电解有极性，C2、C3 瓷片无极性。不要直接短接电机端。",
+      "pins": "C1 470 µF ≥ 10 V · C2/C3 100 nF",
+      "url": ""
+    },
+    "fuse": {
+      "label": "保护",
+      "title": "F1 输入保护",
+      "role": "保护主线束。匹配受保护的 5 V 源、线材和直流开关额定值。",
+      "check": "额定值需覆盖正常峰值并保护最细导线。首次用实验电源限流。",
+      "pins": "可更换保险与座",
+      "url": ""
+    }
+  },
+  "pads": {
+    "A1": "J1.1",
+    "E1": "J1.2",
+    "A2": "J2.1",
+    "E2": "J2.2",
+    "A3": "J3.1",
+    "E3": "J3.2",
+    "A4": "J4.1",
+    "E4": "J4.2",
+    "A5": "J5.1",
+    "E5": "J5.2",
+    "A6": "J6.1",
+    "B6": "J6.2",
+    "C6": "J6.3",
+    "D6": "J6.4",
+    "E6": "J6.5",
+    "A7": "J7.1",
+    "B7": "J7.2",
+    "C7": "J7.3",
+    "D7": "J7.4",
+    "E7": "J7.5",
+    "A8": "J8.1",
+    "E8": "J8.2",
+    "A9": "J9.1",
+    "E9": "J9.2",
+    "A10": "J10.1",
+    "E10": "J10.2",
+    "A11": "J11.1",
+    "E11": "J11.2",
+    "A12": "J12.1",
+    "E12": "J12.2",
+    "A13": "J13.1",
+    "E13": "J13.2",
+    "A14": "J14.1",
+    "E14": "J14.2",
+    "A15": "J15.1",
+    "B15": "J15.2",
+    "C15": "J15.3",
+    "D15": "J15.4",
+    "E15": "J15.5",
+    "A16": "J16.1",
+    "E16": "J16.2",
+    "A17": "J17.1",
+    "E17": "J17.2",
+    "A18": "J18.1",
+    "E18": "J18.2",
+    "A19": "J19.1",
+    "E19": "J19.2",
+    "A20": "J20.1",
+    "E20": "J20.2",
+    "A21": "J21.1",
+    "E21": "J21.2",
+    "A22": "J22.1",
+    "E22": "J22.2",
+    "A23": "J23.1",
+    "E23": "J23.2",
+    "A24": "J24.1",
+    "C24": "R1.1",
+    "A26": "J26.1",
+    "B26": "J26.2",
+    "D26": "J26.3",
+    "E26": "J26.4",
+    "A27": "J27.1",
+    "E27": "J27.2",
+    "C28": "R1.2",
+    "E28": "J28.1"
+  },
+  "leads": [
+    {
+      "group": "供电",
+      "net": "5V",
+      "src": "power:+5V",
+      "dst": "fuse:IN",
+      "tip": "整机断电接线。5 V 受保护电源，不接充电裸电芯。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "供电",
+      "net": "5V_F",
+      "src": "fuse:OUT",
+      "dst": "host:5V",
+      "tip": "逻辑支路单独布线，禁止再插主控 USB 供电。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "供电",
+      "net": "GND",
+      "src": "power:星形 GND",
+      "dst": "host:GND",
+      "tip": "主控回流直达星点，选独立地脚。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "供电",
+      "net": "5V_F",
+      "src": "fuse:OUT",
+      "dst": "stop:A · COM",
+      "tip": "动力支路必须经过额定足够的直流常闭触点。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "供电",
+      "net": "ACT",
+      "src": "stop:A · NC",
+      "dst": "drive:VM",
+      "tip": "仅执行器支路。电机和舵机不得用面包板或杜邦线承载工作电流。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "供电",
+      "net": "ACT",
+      "src": "stop:A · NC",
+      "dst": "lift:V+",
+      "tip": "经额定直流端子分线，禁止绞接悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "供电",
+      "net": "GND",
+      "src": "drive:GND",
+      "dst": "power:星形 GND",
+      "tip": "驱动地用短粗线直接回星点。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "供电",
+      "net": "GND",
+      "src": "lift:GND",
+      "dst": "power:星形 GND",
+      "tip": "舵机地直接回星点。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "供电",
+      "net": "ACT",
+      "src": "drive:VM",
+      "dst": "cap:C1 +",
+      "tip": "靠近动力分配端焊接。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "供电",
+      "net": "GND",
+      "src": "cap:C1 −",
+      "dst": "drive:GND",
+      "tip": "核对负极色带，接反可能损坏。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "3V3",
+      "src": "host:3V3",
+      "dst": "@A6",
+      "tip": "逻辑电源组，先验证板上 3V3 余量。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "3V3",
+      "src": "@B6",
+      "dst": "line:VCC",
+      "tip": "仅逻辑信号板。3V3 不能与 5V、VM 相连。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "3V3",
+      "src": "@C6",
+      "dst": "range:VIN",
+      "tip": "仅逻辑信号板。3V3 不能与 5V、VM 相连。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "3V3",
+      "src": "@D6",
+      "dst": "display:VCC",
+      "tip": "仅逻辑信号板。3V3 不能与 5V、VM 相连。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "3V3",
+      "src": "@E6",
+      "dst": "drive:VCC",
+      "tip": "仅逻辑信号板。3V3 不能与 5V、VM 相连。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "GND",
+      "src": "host:GND",
+      "dst": "@A7",
+      "tip": "逻辑电源组，先验证板上 3V3 余量。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "GND",
+      "src": "@B7",
+      "dst": "line:GND",
+      "tip": "仅逻辑信号板。3V3 不能与 5V、VM 相连。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "GND",
+      "src": "@C7",
+      "dst": "range:GND",
+      "tip": "仅逻辑信号板。3V3 不能与 5V、VM 相连。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "GND",
+      "src": "@D7",
+      "dst": "display:GND",
+      "tip": "仅逻辑信号板。3V3 不能与 5V、VM 相连。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "GND",
+      "src": "@E7",
+      "dst": "@A15",
+      "tip": "跨列地桥。PCB 版已经走铜，不加跳线。",
+      "scope": "bb",
+      "op": "接线"
+    },
+    {
+      "group": "逻辑电源",
+      "net": "GND",
+      "src": "@E15",
+      "dst": "@A26",
+      "tip": "跨列地桥。PCB 版已经走铜，不加跳线。",
+      "scope": "bb",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "GND",
+      "src": "@B15",
+      "dst": "key:另一端",
+      "tip": "触点只接信号地。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "GND",
+      "src": "@C15",
+      "dst": "low:COM",
+      "tip": "触点只接信号地。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "GND",
+      "src": "@D15",
+      "dst": "high:COM",
+      "tip": "触点只接信号地。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "GND",
+      "src": "@B26",
+      "dst": "weight:COM",
+      "tip": "触点只接信号地。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "GND",
+      "src": "@D26",
+      "dst": "stop:B · NC",
+      "tip": "触点只接信号地。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "调试",
+      "net": "GND",
+      "src": "@E26",
+      "dst": "uart:GND",
+      "tip": "可选。只接 3.3 V TTL。",
+      "scope": "both",
+      "op": "可选"
+    },
+    {
+      "group": "联锁",
+      "net": "STOP",
+      "src": "host:PB5",
+      "dst": "@A16",
+      "tip": "独立常闭回路。松开为低，急停或断线为高。严禁把 5 V 接到 PB5。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "STOP",
+      "src": "@E16",
+      "dst": "stop:B · COM",
+      "tip": "独立常闭回路。松开为低，急停或断线为高。严禁把 5 V 接到 PB5。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "KEY",
+      "src": "host:PB11",
+      "dst": "@A11",
+      "tip": "开关闭合时为低。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "KEY",
+      "src": "@E11",
+      "dst": "key:一端",
+      "tip": "开关闭合时为低。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "LOW",
+      "src": "host:PB14",
+      "dst": "@A12",
+      "tip": "下限位置闭合。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "LOW",
+      "src": "@E12",
+      "dst": "low:NO",
+      "tip": "下限位置闭合。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "HIGH",
+      "src": "host:PB15",
+      "dst": "@A13",
+      "tip": "上限位置闭合。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "HIGH",
+      "src": "@E13",
+      "dst": "high:NO",
+      "tip": "上限位置闭合。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "LOAD",
+      "src": "host:PB9",
+      "dst": "@A14",
+      "tip": "有货时闭合。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "联锁",
+      "net": "LOAD",
+      "src": "@E14",
+      "dst": "weight:NO",
+      "tip": "有货时闭合。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR1",
+      "src": "host:PA0",
+      "dst": "@A1",
+      "tip": "面向车头的左外探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR1",
+      "src": "@E1",
+      "dst": "line:OUT1",
+      "tip": "面向车头的左外探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR2",
+      "src": "host:PA1",
+      "dst": "@A2",
+      "tip": "面向车头的左内探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR2",
+      "src": "@E2",
+      "dst": "line:OUT2",
+      "tip": "面向车头的左内探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR3",
+      "src": "host:PA2",
+      "dst": "@A3",
+      "tip": "面向车头的中间探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR3",
+      "src": "@E3",
+      "dst": "line:OUT3",
+      "tip": "面向车头的中间探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR4",
+      "src": "host:PA3",
+      "dst": "@A4",
+      "tip": "面向车头的右内探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR4",
+      "src": "@E4",
+      "dst": "line:OUT4",
+      "tip": "面向车头的右内探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR5",
+      "src": "host:PA4",
+      "dst": "@A5",
+      "tip": "面向车头的右外探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "IR5",
+      "src": "@E5",
+      "dst": "line:OUT5",
+      "tip": "面向车头的右外探头。按实物安装方向映射，黑线应比白底读数高。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "RANGE",
+      "src": "host:PB8",
+      "dst": "@A8",
+      "tip": "脉宽输入，不能换成只输出开关量的模块。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "RANGE",
+      "src": "@E8",
+      "dst": "range:OUT",
+      "tip": "脉宽输入，不能换成只输出开关量的模块。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "SCL",
+      "src": "host:PB6",
+      "dst": "@A9",
+      "tip": "时钟，屏幕可能标为 SCK。确认上拉到 3.3 V。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "SCL",
+      "src": "@E9",
+      "dst": "display:SCL",
+      "tip": "时钟，屏幕可能标为 SCK。确认上拉到 3.3 V。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "SDA",
+      "src": "host:PB7",
+      "dst": "@A10",
+      "tip": "双向数据，屏幕 7 位地址 0x3C 或 0x3D。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "感知",
+      "net": "SDA",
+      "src": "@E10",
+      "dst": "display:SDA",
+      "tip": "双向数据，屏幕 7 位地址 0x3C 或 0x3D。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "PWMA",
+      "src": "host:PA6",
+      "dst": "@A17",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "PWMA",
+      "src": "@E17",
+      "dst": "drive:PWMA",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "AIN1",
+      "src": "host:PB0",
+      "dst": "@A18",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "AIN1",
+      "src": "@E18",
+      "dst": "drive:AIN1",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "AIN2",
+      "src": "host:PB1",
+      "dst": "@A19",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "AIN2",
+      "src": "@E19",
+      "dst": "drive:AIN2",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "STBY",
+      "src": "host:PB10",
+      "dst": "@A20",
+      "tip": "低电平待机，启动后才允许驱动。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "STBY",
+      "src": "@E20",
+      "dst": "drive:STBY",
+      "tip": "低电平待机，启动后才允许驱动。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "BIN1",
+      "src": "host:PB12",
+      "dst": "@A21",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "BIN1",
+      "src": "@E21",
+      "dst": "drive:BIN1",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "BIN2",
+      "src": "host:PB13",
+      "dst": "@A22",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "BIN2",
+      "src": "@E22",
+      "dst": "drive:BIN2",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "PWMB",
+      "src": "host:PA7",
+      "dst": "@A23",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "PWMB",
+      "src": "@E23",
+      "dst": "drive:PWMB",
+      "tip": "A 对应左轮，B 对应右轮。方向脚不能悬空。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "A1",
+      "src": "drive:AO1",
+      "dst": "motorL:前进 +",
+      "tip": "动力导线直连电机，先架空核对实际正转方向。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "A1",
+      "src": "motorL:前进 +",
+      "dst": "cap:C2.1",
+      "tip": "瓷片直接跨在该电机两个端子上。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "A2",
+      "src": "drive:AO2",
+      "dst": "motorL:前进 −",
+      "tip": "动力导线直连电机，先架空核对实际正转方向。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "A2",
+      "src": "motorL:前进 −",
+      "dst": "cap:C2.2",
+      "tip": "瓷片直接跨在该电机两个端子上。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "B1",
+      "src": "drive:BO1",
+      "dst": "motorR:前进 +",
+      "tip": "动力导线直连电机，先架空核对实际正转方向。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "B1",
+      "src": "motorR:前进 +",
+      "dst": "cap:C3.1",
+      "tip": "瓷片直接跨在该电机两个端子上。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "B2",
+      "src": "drive:BO2",
+      "dst": "motorR:前进 −",
+      "tip": "动力导线直连电机，先架空核对实际正转方向。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "驱动",
+      "net": "B2",
+      "src": "motorR:前进 −",
+      "dst": "cap:C3.2",
+      "tip": "瓷片直接跨在该电机两个端子上。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "升降",
+      "net": "LIFT",
+      "src": "host:PA8",
+      "dst": "@A24",
+      "tip": "TIM1 输出，后接串联电阻。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "升降",
+      "net": "LIFT",
+      "src": "@C24",
+      "dst": "@C28",
+      "tip": "R1 为串联电阻，不是跳线。两个脚属于不同网络。",
+      "scope": "both",
+      "op": "装 R1",
+      "via": "filter",
+      "other": "PWM_S"
+    },
+    {
+      "group": "升降",
+      "net": "PWM_S",
+      "src": "@E28",
+      "dst": "lift:S",
+      "tip": "所选舵机需兼容 3.3 V PWM。先断开连杆并做好限流。",
+      "scope": "both",
+      "op": "接线"
+    },
+    {
+      "group": "调试",
+      "net": "UART",
+      "src": "host:PA9",
+      "dst": "@A27",
+      "tip": "可选，单向 115200，适配器不得向目标板供电。",
+      "scope": "both",
+      "op": "可选"
+    },
+    {
+      "group": "调试",
+      "net": "UART",
+      "src": "@E27",
+      "dst": "uart:RX",
+      "tip": "可选，单向 115200，适配器不得向目标板供电。",
+      "scope": "both",
+      "op": "可选"
+    },
+    {
+      "group": "调试",
+      "net": "SWDIO",
+      "src": "link:SWDIO",
+      "dst": "host:PA13",
+      "tip": "调试数据。",
+      "scope": "both",
+      "op": "下载"
+    },
+    {
+      "group": "调试",
+      "net": "SWCLK",
+      "src": "link:SWCLK",
+      "dst": "host:PA14",
+      "tip": "调试时钟。",
+      "scope": "both",
+      "op": "下载"
+    },
+    {
+      "group": "调试",
+      "net": "GND",
+      "src": "link:GND",
+      "dst": "host:GND",
+      "tip": "共地，先接地，再接信号。",
+      "scope": "both",
+      "op": "下载"
+    },
+    {
+      "group": "调试",
+      "net": "3V3",
+      "src": "link:VTref 输入",
+      "dst": "host:3V3",
+      "tip": "仅探针明确标为目标参考电压输入时连接。若是 3V3 输出，保持悬空。",
+      "scope": "both",
+      "op": "按需"
+    }
+  ]
+}

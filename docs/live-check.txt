@@ -1,0 +1,14 @@
+ChatGPT connected, native app-server, model available
+tool calculate
+PASS quick / 159 Hz / no project
+tool context
+tool catalog
+tool propose
+PASS compare / 2 options / no automatic choice
+tool read
+tool wiring
+tool list
+tool write
+tool build
+tool verify
+PASS project ARM 仿真通过 · 579 帧 · 4 组检查

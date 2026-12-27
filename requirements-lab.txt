@@ -1,0 +1,12 @@
+-r requirements-core.txt
+# ARM emulation, OpenGL, serial, audio and capture
+unicorn==2.1.4
+moderngl==5.12.0
+glcontext==3.3.0
+pyserial==3.5
+sounddevice==0.5.6
+cffi==2.1.1
+pycparser==3.12
+opencv-python==4.13.0.92
+pygrabber==0.2 ; sys_platform == 'win32'
+comtypes==1.5.1 ; sys_platform == 'win32'

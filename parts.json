@@ -1,0 +1,18 @@
+{
+  "HX711 全桥采集板":{"type":"24 位差分采集 · 开放式仪器","voltage":"限确认支持 3.3 V 的单电源成品板，核对数字电平、激励和桥阻。","pins":"PB10 读 DOUT，PB11 驱动 PD_SCK 并接 10 kΩ 下拉，RATE=0。全桥接 E+/E− 和 A+/A−。","note":"A 通道增益 128，10 SPS。不能凭线色接桥。按模块图核对供电和端子，使用已知参考量实测标定与复核。","url":"https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf","pdf":""},
+  "QTR-MD-05A 4245":{"type":"五路模拟循迹 · AGV","voltage":"本项目用 3.3 V，模块最大电流 93 mA。","pins":"VCC / GND，五路模拟输出按车头方向从左到右接 PA0–PA4。控制端先保持出厂默认。","note":"8 mm 间距，安装高度从 5 mm 开始调。A 型与 RC 型输出不同。检查白底低，黑线高。","url":"https://www.pololu.com/product/4245","pdf":"QTR.pdf"},
+  "Pololu 4071":{"type":"前向测距 · 130 cm 脉宽版","voltage":"模块输入 3.0–5.5 V，项目固定 3.3 V，典型 30 mA。","pins":"VIN / GND / OUT。OUT 接 PB8，TIM4 捕获脉宽。","note":"距离 mm = 2 × (高电平微秒数 − 1000)。无目标约 2000 µs。无脉冲是异常。本地 PDF 为尺寸图，脉宽说明见原厂网页。","url":"https://www.pololu.com/product/4071","pdf":"IRS17A.pdf"},
+  "TB6612FNG 双路模块":{"type":"双路有刷直流驱动 · AGV","voltage":"逻辑 VCC 接 3.3 V，电机 VM 由急停后的 5 V 供电。选带去耦和 STBY 引出的成品板。","pins":"PA6/PA7 → PWMA/B。A IN1/IN2 接 PB0/PB1，B IN1/IN2 接 PB12/PB13。PB10 → STBY。","note":"使用低堵转电流 N20。电源地用独立动力线束。不同模块的引脚次序与保护方式不同，按实物核对。","url":"https://www.pololu.com/product/713","pdf":"TB6612FNG.pdf"},
+  "SSD1306 128×64":{"type":"0.96 英寸 OLED · 四线 I²C","voltage":"项目要求成品模块支持 3.3 V 输入，上拉到 3.3 V。","pins":"PB6 对 SCL，PB7 对 SDA，GND 与 VCC 按丝印。地址 0x3C 或 0x3D。","note":"手册是控制器资料，不能由此判断成品模块的电源脚顺序。SH1106、SPI 等型号需要另配驱动。","url":"https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf","pdf":"SSD1306.pdf"},
+  "MG90S 位置舵机":{"type":"短行程升降 · AGV","voltage":"原厂页面给出的工作电压为 4.8 V。选购前核实实物可在稳压 5 V 下工作并接受 3.3 V 信号。","pins":"PA8 经 1 kΩ 串联电阻接 S。V+、GND 直接接动力线束。","note":"禁止用连续旋转版替代。先卸下连杆测试。角度与脉宽对应关系以所购型号实测为准，切勿顶死。","url":"https://towerpro.com.tw/product/mg90s-3/","pdf":""},
+  "N20 低电流减速电机":{"type":"左、右驱动 · 参考型号 Pololu 992","voltage":"按 6 V 低功耗型号选购，演示用 5 V。确认堵转电流在驱动和电源预算内。","pins":"通道 A 接左轮，通道 B 接右轮。在各电机端子上就近并联 100 nF 瓷片。","note":"网页为进口参照，不等于预算内的国产选件。核对 D 轴尺寸与轮胎旋向。","url":"https://www.pololu.com/product/992","pdf":""},
+  "双常闭急停":{"type":"自锁开关 · 两套隔离 NC 触点","voltage":"只用在保护完善的低压桌面模型。核对直流及感性负载分断能力。","pins":"A 组切开驱动和舵机 5 V。B 组只将 PB5 与地接通。用万用表确认各组隔离。","note":"普通按钮不能代替切电开关。车辆可能滑行、升降台可能下落。只能用于轻质演示，不能用于安全防护系统。","url":"","pdf":""},
+  "DS18B20+": {"type":"1-Wire · 身份标签 / 温度","voltage":"3.0–5.5 V，本项目用 3.3 V","pins":"TO-92 直插，引脚 1 GND、2 DQ、3 VDD。DQ 经 4.7 kΩ 上拉至 3.3 V。","note":"单颗读 ROM，族码 28h。使用唯一序列号关联本机档案，不给被标记模块供电。","url":"https://www.analog.com/media/en/technical-documentation/data-sheets/ds18b20.pdf","pdf":"DS18B20.pdf"},
+  "STM32F103C8 / CB":{"type":"MCU · Cortex-M3","voltage":"芯片 2.0–3.6 V，本实验 3.3 V","pins":"PA13 → SWDIO，PA14 → SWCLK，GND 共地。001 的 PB5 为标签总线，002 的 PB5 为急停回路。","note":"须核对完整丝印、BOOT0、板上供电路径。0x410 不是唯一料号。","url":"https://www.st.com/resource/en/datasheet/stm32f103c8.pdf","pdf":"STM32F103.pdf"},
+  "RM0008":{"type":"参考手册 · STM32F1","voltage":"以芯片数据手册为准","pins":"GPIO、RCC、TIM2、Flash 与调试寄存器","note":"参考手册，按具体芯片容量核对实现。","url":"https://www.st.com/resource/en/reference_manual/rm0008-.pdf","pdf":"RM0008.pdf"},
+  "MH-FMD":{"type":"蜂鸣器 · 上次实验","voltage":"待核对模块版本，暂不供电","pins":"GND、I/O、VCC。上次 I/O 接 PB8，低电平触发。","note":"PB11 按键控制。历史接法仅用于识别，未知模块须确认额定电压和输入电流。","url":"","pdf":""},
+  "LED":{"type":"发光二极管","voltage":"按颜色和具体手册核对正向压降","pins":"A 为阳极，K 为阴极。低电平点亮时经限流电阻接正极，阴极接可灌电流的引脚。","note":"裸 LED 不直接接电源或推挽输出，先按电压、电流算限流电阻。","url":"","pdf":""},
+  "常开按键":{"type":"机械开关","voltage":"3.3 V 逻辑输入配上拉","pins":"一端 GND，另一端接上拉输入。四脚开关先测通断，选跨组脚。","note":"旧项目 PB11 控制蜂鸣器、PB12 控制灯组，建议软件消抖。","url":"","pdf":""},
+  "R 4.7 kΩ":{"type":"电阻 · 轴向直插","voltage":"本项目 3.3 V，选 1/4 W","pins":"无极性，跨接 DQ 与 3V3。","note":"黄紫红金为常见四色环标识。单标签短线总线只装一只上拉。","url":"","pdf":""},
+  "C 100 nF":{"type":"电容 · 瓷片 / 独石","voltage":"建议耐压 ≥ 16 V","pins":"无极性，靠 U1 跨接 3V3 与 GND。","note":"104，PCB 预留 5.08 mm 脚距。","url":"","pdf":""}
+}

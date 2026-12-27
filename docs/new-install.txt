@@ -1,0 +1,98 @@
+2026-12-26    Windows 11 x64 / CPython 3.12.6 / clean .venv and temporary BENCHLAB_HOME
+Local installation, no physical device operations. Selected checks and CLI output only.
+
+install.cmd core    PASS / pip check clean
+Successfully installed Markdown-3.7 PySide6-Essentials-6.12.1 numpy-2.4.4 pypdf-7.4.2 shapely-2.1.2 shiboken6-6.12.1
+
+PASS main.start / desktop / 11 handbook pages / copy prompt / missing document
+captured welcome 1360 824
+captured compact 1024 660
+captured lesson 1360 824
+captured logic 1360 824
+captured options 1360 824
+captured parameters 1040 730
+PASS form editing / validation / JSON / RC preview
+captured recovery 1360 824
+captured revision 980 685
+PASS editor / compare / restore / protected headers
+captured signal 1360 824
+captured network 1360 824
+captured wiring 1360 824
+captured passive 1360 824
+captured library 1360 824
+captured systems 1360 824
+PASS two-variant PDF atlas / 4 chapters / navigation
+PASS systems and repeat verification
+captured environment 1360 824
+PASS first use / quick / compare / control / RC / workspace / diagnostics
+PASS reopen / persistent history
+captured group-import 1360 824
+PASS system handover / independent identifiers / pending evidence
+captured bridge 1360 824
+PASS resistor bridge / branch / rebalance / study handoff
+
+Core profile tool availability
+Python   ready
+用户目录   ready
+桌面与图纸   ready
+可选 MCP 接口   missing
+ARM 指令仿真   missing
+三维视图   missing
+PDF 读写   ready
+实验镜头   missing
+串口和音频   missing
+Codex   missing
+ARM GCC   missing
+固件转换   missing
+符号读取   missing
+ST-Link   missing
+嘉立创 EDA   missing
+
+RC    159.15 Hz   ·   τ = 1 ms
+four-stage.json    24 pads
+已保留项目 003，可用 verify 003 再次运行。
+{
+  "id": "003",
+  "status": "verified",
+  "summary": "直流扫描通过 · 101 点 · 输出 1.875 V",
+  "steps": [
+    "两版接线",
+    "设计读回",
+    "软件仿真"
+  ],
+  "physical": false
+}
+已保留项目 004，可用 verify 004 再次运行。
+{"error": "BENCHLAB_ARM_BIN 没有指向可用的 arm-none-eabi-gcc.exe。请更正或移除此环境变量并重启。", "recovery": "检查环境页的 ARM 工具链。安装 STM32CubeCLT，或把 BENCHLAB_ARM_BIN 指向正确的 bin 目录，重启再试。"}
+install.cmd full    PASS / pip check clean
+
+Reusing 004 in the same temporary home after restoring the ARM toolchain
+{
+  "id": "004",
+  "status": "verified",
+  "summary": "ARM 仿真通过 · 300 帧 · 4 组检查",
+  "steps": [
+    "两版接线",
+    "设计读回",
+    "ARM 编译",
+    "软件仿真"
+  ],
+  "physical": false
+}
+before    3/6    valid=False    field=False
+restored-state    5/6    valid=True    field=False
+
+install.cmd dev    PASS / pip check clean
+install.cmd mcp    PASS / pip check clean
+
+MCP 2025-11-25 benchlab
+PASS calculate
+PASS calculate
+PASS catalog
+PASS compare
+PASS inspect_circuit
+PASS rejects pin conflicts
+PASS no project creation
+PASS project Skill benchlab / skills/list
+PASS Codex app-server / mcpServerStatus/list / 4 tools
+PASS temporary configuration only / no account or model request

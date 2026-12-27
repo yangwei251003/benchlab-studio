@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>BenchLab · 离线实验记录</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163936;--sea:#087660;--mint:#91efd0;--paper:#f0f5f3;--line:#d6e5df;--muted:#4d6c68;--white:#fff;--amber:#a54d12}
+body{margin:0;font:15px/1.55 "Microsoft YaHei UI","PingFang SC",sans-serif;background:var(--paper);color:var(--ink)}
+header{background:#0c3532;color:#f2fffb}main,header>div{max-width:1440px;margin:auto;padding:21px clamp(13px,3.5vw,54px)}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,2.1vw,33px);letter-spacing:-.025em;line-height:1.45;margin:13px 0 7px}
+h2{font-size:18px}p,small,.soft{color:var(--muted)}small{font-size:13px}
+header p{color:#b8d5cf;margin-bottom:3px}.mark{color:var(--mint);font-size:16px;letter-spacing:1.5px;font-weight:700}
+.logo{display:inline-flex;width:29px;height:29px;vertical-align:middle;align-items:center;justify-content:center;background:var(--mint);color:#0c3532;border-radius:8px;margin-right:9px}
+#digest{font:13px Consolas,monospace;color:#a2cfc5;overflow-wrap:anywhere}
+.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
+button,select,input{font:inherit;color:inherit;min-height:39px}
+button,select{border:1px solid var(--line);border-radius:9px;background:#fff;padding:7px 14px;cursor:pointer;font-weight:600;transition:background .12s}
+button:hover,button:focus-visible,select:focus-visible,input:focus-visible{border-color:#148569;outline:2px solid #8adeca;outline-offset:1px}
+button.active,.accent{background:var(--sea);color:var(--white);border-color:var(--sea)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tab{background:none;border-color:transparent;padding:9px 19px}.tab.active{background:var(--white);color:var(--sea);box-shadow:0 1px 3px #0c353214;border-color:#d3e3de}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:clamp(10px,1.6vw,23px);min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(295px,320px);gap:15px}
+[hidden]{display:none!important}.right{align-self:start}.toolbar{margin-bottom:14px}
+select{max-width:100%;text-overflow:ellipsis;min-width:0}#scenario{flex:1;max-width:100%;min-width:190px}
+#chart{display:block;width:100%;touch-action:none;cursor:crosshair;outline-offset:3px}
+#timeline{display:block;width:100%;accent-color:var(--sea);cursor:pointer}
+#timer{padding:5px 0;font:700 16px Consolas,monospace}.facts{border-top:1px solid var(--line);margin-top:13px;padding-top:14px}
+.metric{background:#edf6f2;padding:15px;border-radius:11px}.metric strong{display:block;font-size:23px;color:var(--sea);overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 13px}
+#oled{font:600 clamp(18px,1.6vw,24px)/1.4 Consolas,monospace;letter-spacing:.045em;color:#b6f2f7;background:#0f313a;border-radius:11px;padding:18px 13px;margin:9px 0;min-height:146px}
+#action{color:var(--sea);font-weight:700;overflow-wrap:anywhere}
+#checks{margin-top:6px;font:14px/1.6 Consolas,"Microsoft YaHei UI",monospace;overflow-wrap:anywhere}
+#panelPixels{display:block;margin:8px 0;border-radius:8px;background:#0f313a;padding:10px;width:min(100%,268px);height:auto;image-rendering:pixelated}
+#legend{font-size:13px;color:var(--muted);display:flex;gap:14px;margin-bottom:4px}
+.dot::before{display:inline-block;content:"";height:10px;width:10px;background:var(--c);margin-right:6px;border-radius:3px}
+#imageView{width:100%;max-height:min(70vh,780px);overflow:auto;overscroll-behavior:contain;border-radius:10px}
+#imageView.expanded{cursor:grab;user-select:none}#imageView.dragging,#imageView.dragging .hot{cursor:grabbing}
+#zoomBar{margin:8px 0;gap:6px}#zoomBar button{min-height:34px;padding:5px 10px}
+#zoomBar output{min-width:3.8em;text-align:center;font:600 14px Consolas,monospace;color:var(--sea)}
+button:disabled{cursor:default;color:var(--muted);opacity:.53}
+#imageBox{position:relative;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#f6f9f8}
+#art{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.hot{position:absolute;margin:0;padding:0;border:none;border-radius:4px;min-height:0;background:transparent}
+.hot:hover,.hot:focus-visible,.hot.on{background:#f9ac2833;outline:2px solid #db8326;outline-offset:1px}
+#part{color:var(--sea);margin:12px 0 6px;overflow-wrap:anywhere}
+#guide,#connections{overflow-wrap:anywhere}#guide{margin-bottom:12px;white-space:pre-line}
+#connections{max-height:390px;overflow:auto;padding:0;list-style:none;margin:0}
+#connections li{padding:10px 4px;border-top:1px solid var(--line);font-size:14px}
+#connections b{display:block;color:var(--sea);font-size:13px}#connections span{display:block;font-weight:bold;margin:2px 0}
+#picker{width:100%}.seg button{font-size:14px}
+.warn{color:var(--amber);background:#fff3de;border-radius:8px;padding:8px 11px;margin:16px 0 6px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:13px 10px;vertical-align:top}th{background:#e7f3ef;color:var(--sea)}
+td:nth-child(3),td:nth-child(4){white-space:nowrap}.price{font:700 22px Consolas,monospace;color:var(--sea)}
+.scroll{overflow-x:auto;margin:16px 0}footer{margin-top:18px;color:var(--muted);font-size:13px;line-height:1.8}
+@media(max-width:950px){.grid{grid-template-columns:minmax(0,1fr)}.panel{padding:14px}#connections{max-height:none}#scenario{flex-basis:100%}}
+@media(max-width:550px){main,header>div{padding:14px 11px}body{font-size:14px}.tab,button,select{padding:7px 9px;font-size:13px}.toolbar{gap:7px}.flex{gap:7px}.pair{margin:7px 0}.panel{padding:10px;border-radius:12px}#timer{font-size:14px}#panelPixels{display:block;margin:8px 0;border-radius:8px;background:#0f313a;padding:10px;width:min(100%,268px);height:auto;image-rendering:pixelated}
+#legend{gap:7px;flex-wrap:wrap}table{min-width:710px}}
+@media print{#zoomBar{display:none}#imageView{overflow:visible;max-height:none}#imageBox{width:100%!important}button,select,nav,#timeline,.hot{display:none}header{background:white;color:black}header p{color:#555}.panel{border:none}body{background:white}#connections{max-height:none}}
+</style></head>
+<body>
+<header><div>
+<div class="flex between"><span class="mark"><span class="logo">◆</span>BenchLab　/　离线实验记录</span><span id="digest"></span></div>
+<h1 id="title"></h1><p id="summary"></p>
+</div></header>
+<main>
+<nav aria-label="报告页面">
+<button class="tab active" data-page="view">场景回放</button>
+<button class="tab" data-page="assembly">外观与接线</button>
+<button class="tab" data-page="cost">材料与预算</button>
+</nav>
+<section id="view">
+<div class="panel flex toolbar">
+<label for="scenario"><b>复位场景</b></label><select id="scenario"></select>
+<span id="assert" class="soft"></span></div>
+<div class="grid"><article class="panel">
+<div class="flex between"><h2>信号与输出</h2><strong id="timer"></strong></div>
+<div id="legend"><span class="dot" style="--c:#88bad3">输入激活</span><span class="dot" style="--c:#087660">滤波有效</span><span class="dot" style="--c:#d98931">当前帧</span></div>
+<canvas id="chart" aria-label="各输入状态及输出曲线，使用下方滑块选择采样帧"></canvas>
+<input id="timeline" type="range" min="0" step="1" value="0" aria-label="帧位置">
+<div class="flex between"><div class="flex"><button id="play" class="accent">播放</button>
+<button id="prev">上一步</button><button id="next">下一步</button>
+<select id="speed" aria-label="播放速度"><option value="0.25">0.25×</option><option selected value="1">1×</option><option value="3">3×</option><option value="10">10×</option></select></div><small>每帧 10 ms</small></div>
+<div class="facts"><b id="step"></b><p id="action"></p><p id="checks"></p></div></article>
+<aside class="panel right">
+<div class="metric"><small>应用状态</small><strong id="state"></strong></div>
+<div class="pair"><div class="metric"><small>应用数值</small><strong id="value"></strong></div>
+<div class="metric"><small id="unit"></small><strong id="output"></strong></div></div>
+<div id="screen"><div class="flex between"><b>显示缓冲</b><small id="ack"></small></div><pre id="oled"></pre><small id="screenNote"></small>
+<canvas id="panelPixels" width="128" height="64" aria-label="由本帧及之前 I²C 事务重建的显示 RAM"></canvas>
+<small id="bus"></small></div>
+<div class="facts"><b>本帧有效输入</b><p id="sensors"></p><p id="lights"></p></div>
+</aside></div></section>
+<section id="physical" hidden>
+<div class="panel flex toolbar between"><div class="flex seg" id="variants">
+<button class="active" data-variant="bb">面包板</button><button data-variant="pcb">PCB</button></div>
+<b id="material"></b></div>
+<div id="assembly" class="grid">
+<article class="panel">
+<div class="flex seg toolbar" id="modes"><button class="active" data-mode="hero">整体布局</button><button data-mode="detail">载板近看</button>
+<button data-mode="map">信号路径</button><button data-mode="pins">实际孔位</button></div>
+<div class="flex seg" id="zoomBar" role="group" aria-label="图纸缩放"><button id="minus" aria-label="缩小图纸">−</button>
+<output id="scale">100%</output><button id="plus" aria-label="放大图纸">＋</button>
+<button id="fit">看全图</button><button id="locate" aria-label="定位所选">定位所选</button></div>
+<div id="imageView" tabindex="0" role="region" aria-label="可滚动的接线图"><div id="imageBox"><img id="art" draggable="false" alt="工程交互图，点击部件、网络或下方选择框追线"><div id="hotspots"></div></div></div>
+<p class="facts">点器件或网络查看端点。放大后可拖动图纸，也可用方向键平移。图形表示设计关系，不能代替实物校准或板厂检查。</p></article>
+<aside class="panel right"><select id="picker" aria-label="选择器件、网络或全部步骤"></select><h2 id="part"></h2><p id="guide"></p><ol id="connections"></ol></aside></div>
+<div id="cost" class="panel" hidden><div class="flex between"><h2>全套预算</h2><strong class="price" id="total"></strong></div>
+<p>按目录教学价格估算，未扣除个人库存。可在工作台的用料预算页登记已有材料与实际报价。</p>
+<div class="scroll"><table><thead><tr><th>器件</th><th>规格</th><th>数量</th><th>单项小计 / 元</th><th>核对要点</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</section>
+<p class="warn" id="boundary">未连接实物，运动指令不能证明机构位置或安全。</p>
+<footer>仅使用本文件中的数据。可按采样点回看，不能烧录或控制设备。复核结果请在工作台导入对应交接包后重新验证。</footer>
+</main><script id="source" type="application/json"><!--PAYLOAD--></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), db=JSON.parse($("source").textContent), spec=db.spec;
+const put=(k,v)=>$(k).textContent=v, all=sel=>Array.from(document.querySelectorAll(sel));
+let variant="bb",mode="hero",run,frame=0,step=0,playing=false,start=0,seq=0;
+const pageData=()=>db.variants[variant];
+const fmt=x=>(x/1000).toFixed(2)+" s";
+const money=x=>Number(x.toFixed(2)).toLocaleString("zh-CN");
+const active=(list,key,value)=>all(list).forEach(b=>{b.classList.toggle("active",b.dataset[key]===value);b.setAttribute("aria-pressed",String(b.dataset[key]===value));});
+const node=(tag,value)=>{const q=document.createElement(tag);q.textContent=value;return q};
+const options=(el,data)=>{el.replaceChildren();for(const [id,title] of data)el.add(new Option(title,id))};
+const names=(items,n)=>items.filter((item,i)=>n&(1<<i)).map(item=>item.label).join("、") || "无";
+put("title",db.name);document.title=db.name+" · BenchLab";
+put("summary",db.summary);put("digest",db.board+"  /  "+db.cpu+"  /  SHA-256  "+db.sha.slice(0,16));$("digest").title=db.sha;
+put("boundary",db.tool+"　"+db.boundary+"　"+$("boundary").textContent);
+$("screen").hidden=!spec.oled;
+options($("scenario"),db.runs.map((r,i)=>[i,r.name]));
+
+
+function signals(){
+  if($("view").hidden)return;
+  const c=$("chart"),w=c.clientWidth,compact=w<570;
+  if(!w)return;
+  const rows=1+spec.inputs.length+((spec.hx711||spec.pot)?1:0);
+  const pitch=compact?30:Math.max(29,Math.min(52,365/rows));
+  const height=pitch*rows+47, dpr=Math.min(3,window.devicePixelRatio||1);
+  c.height=Math.round(height*dpr);c.width=Math.round(w*dpr);c.style.height=height+"px";
+  const ctx=c.getContext("2d");ctx.scale(dpr,dpr);ctx.font=(compact?"11px":"13px")+' "Microsoft YaHei UI",sans-serif';
+  const left=compact?78:129, width=w-left-16, x=i=>left+width*i/run.count;
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,w,height);
+  ctx.textBaseline="middle";ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const xx=x(run.count*i/4);
+    ctx.fillStyle="#536e6b";ctx.textAlign=i===4?"right":i===0?"left":"center";
+    ctx.fillText((run.count*i/400).toFixed(2)+"s",xx,16);
+    ctx.fillStyle="#d9e7e2";ctx.fillRect(xx,31,1,height-36);
+  }
+  ctx.textAlign="left";
+  for(const [j,pin] of spec.inputs.entries()){
+    const y=33+j*pitch;ctx.fillStyle="#193735";ctx.fillText(pin.label,0,y+pitch/2,left-6);
+    ctx.fillStyle="#edf3f1";ctx.fillRect(left,y+2,width,pitch-4);
+    for(let field=1;field<=2;field++){
+      ctx.fillStyle=field===1?"#88bad3":"#087660";
+      for(const [k,t] of run.events.entries()){
+        if(t[field]&(1<<j)){
+          let a=x(t[0]/10),b=x((run.events[k+1]?.[0]??(run.count*10))/10);
+          ctx.fillRect(a,y+pitch*(field===1 ? .13 : .45),Math.max(1,b-a),pitch*(field===1 ? .22 : .42));
+        }
+      }
+    }
+  }
+  let y=33+spec.inputs.length*pitch;
+  if(spec.hx711){
+    const amp=run.samples.reduce((max,s)=>Math.max(max,Math.abs(s[1])),1);
+    ctx.fillStyle="#7053a8";ctx.fillText("原码 / 10 Hz",0,y+pitch/2,left-4);
+    ctx.fillStyle="#f2eff9";ctx.fillRect(left,y+2,width,pitch-4);
+    ctx.fillStyle="#d7d0e4";ctx.fillRect(left,y+pitch/2,width,1);
+    ctx.fillStyle=ctx.strokeStyle="#7053a8";ctx.lineWidth=1.6;
+    let prev=null;
+    for(const [t,value] of run.samples){
+      const u=x(t/10+.5),v=y+pitch*(.5-.4*value/amp);
+      if(prev&&t-prev.t===100){
+        ctx.beginPath();ctx.moveTo(prev.u,prev.v);ctx.lineTo(u,v);ctx.stroke();
+      }
+      ctx.beginPath();ctx.arc(u,v,Math.max(1,Math.min(2.6,width*3/run.count)),0,Math.PI*2);ctx.fill();
+      prev={t,u,v};
+    }
+    y+=pitch;
+  }else if(spec.pot){
+    ctx.fillStyle="#087660";ctx.fillText(spec.pot.label||"ADC",0,y+pitch/2,left-4);
+    ctx.fillStyle="#e8f6f0";ctx.fillRect(left,y+2,width,pitch-4);
+    ctx.strokeStyle="#087660";ctx.lineWidth=1.8;ctx.beginPath();
+    for(const [t,duration,,,value] of run.steps){
+      const level=y+pitch*(.88-.76*value/db.adc_max);
+      if(t===0)ctx.moveTo(x(0),level);else ctx.lineTo(x(t/10),level);
+      ctx.lineTo(x((t+duration)/10),level);
+    }
+    ctx.stroke();y+=pitch;
+  }
+  ctx.fillStyle="#1e5eab";ctx.fillText(spec.servo?"PWM / µs":"状态",0,y+pitch/2,left-4);
+  const max=spec.servo?2000:run.events.reduce((m,f)=>Math.max(m,f[3]),1);
+  ctx.strokeStyle="#2562b1";ctx.lineWidth=2;ctx.beginPath();
+  for(const [k,t] of run.events.entries()){
+    const y0=y+pitch*(.9-.76*t[spec.servo?5:3]/max);
+    ctx.lineTo(x(t[0]/10),y0);ctx.lineTo(x((run.events[k+1]?.[0]??run.count*10)/10),y0);
+  }
+  ctx.stroke();
+  ctx.fillStyle="#df8c32";ctx.fillRect(x(frame+.5)-1,27,2,height-36);
+}
+let change=0,pixels=null;
+function panelAt(index){
+  const records=run.changes;
+  if(change && records[change-1][0]>index){change=0;pixels=null}
+  while(change<records.length && records[change][0]<=index){
+    const [,start,hex]=records[change++];
+    if(start<0){pixels=null;continue}
+    pixels??=new Uint8Array(1024);
+    for(let j=0;j<hex.length;j+=2)pixels[start+j/2]=parseInt(hex.slice(j,j+2),16);
+  }
+  const panel=$("panelPixels"),context=panel.getContext("2d");
+  context.clearRect(0,0,128,64);
+  put("screenNote",pixels?"当帧 I²C 像素 · 分块刷新":run.nacks?"未点亮":"等待点亮指令");
+  if(!pixels)return;
+  context.fillStyle="#87eff1";
+  for(let k=0;k<1024;k++)if(pixels[k]){
+    for(let b=0;b<8;b++)if(pixels[k]&(1<<b))context.fillRect(k%128,(k>>7)*8+b,1,1);
+  }
+}
+function display(index){
+  frame=Math.max(0,Math.min(run.count-1,Math.round(index)));
+  $("timeline").value=frame;
+  const ms=frame*10;
+  let lo=0,hi=run.events.length;
+  while(hi-lo>1){const m=(hi+lo)>>1;if(run.events[m][0]>ms)hi=m;else lo=m}
+  const [,raw,n,st,value,servo,led,online,screen]=run.events[lo];
+  put("state",(spec.states||{})[st]||String(st));put("value",value);
+  put("unit",spec.servo?"PWM / µs":"LED 掩码");put("output",spec.servo?servo:led);
+  put("sensors",names(spec.inputs,n));
+  put("lights",spec.leds.length?"亮灯  "+names(spec.leds,led):"");
+  if(spec.oled){panelAt(frame);put("oled",screen.join("\n"));put("ack",online?"总线已应答":"尚无应答");put("bus","全程 I²C  "+run.payload+" B   /   NACK "+run.nacks)}
+  put("timer",fmt(ms)+"  ·  "+(frame+1)+" / "+run.count+(run.clock_ms?"　固件时钟 "+run.clock_ms[frame]+" ms":""));
+  step=0;while(run.steps[step+1]?.[0]<=ms)step++;
+  const [t,duration,input,expect]=run.steps[step];
+  put("step","步骤 "+(step+1)+" / "+run.steps.length+"　"+t+"–"+(t+duration)+" ms");
+  let adc="";
+  if(spec.hx711){
+    let j=run.samples.length-1;
+    while(j>=0&&run.samples[j][0]>ms)j--;
+    adc=j<0?" · 采集未就绪":" · 原码 "+run.samples[j][1]+"  /  "+(ms===run.samples[j][0]?"新样本":(ms-run.samples[j][0])+" ms 前");
+  }else if(spec.pot){
+    adc=" · "+(spec.pot.label||"旋钮")+" ADC "+run.samples[frame][1]+" / "+db.adc_max;
+  }
+  put("action","注入　"+names(spec.inputs,raw)+adc);
+  const keyNames={state:"状态",servo:"PWM / µs",value:"应用数值",text:"显示包含",online:"总线应答",leds:"点亮"};
+  function desc(obj){return Object.entries(obj).map(([k,v])=>k==="always"?"全段每帧核对〔"+desc(v)+"〕":keyNames[k]+" "+(k==="state"?(spec.states||{})[v]||v:k==="leds"?spec.leds.filter(l=>v.split(/\s+/).includes(l.id)).map(l=>l.label).join("、")||"无":v===true?"是":v===false?"否":v===""?"无":v)).join("　")}
+  put("checks",Object.keys(expect).length?"验收条件　"+desc(expect):"中间过渡段");
+  signals();
+}
+function stop(){playing=false;cancelAnimationFrame(seq);put("play","播放")}
+function choose(){
+  stop();change=0;pixels=null;run=db.runs[Number($("scenario").value)];
+  $("timeline").max=run.count-1;put("assert",run.checks+" 次断言");
+  display(0);
+}
+function tick(now){
+  if(!playing)return;
+  display((now-start)*Number($("speed").value)/10);
+  if(frame>=run.count-1)stop();else seq=requestAnimationFrame(tick)
+}
+$("play").onclick=()=>{
+  if(playing)return stop();
+  if(frame>=run.count-1)display(0);
+  playing=true;start=performance.now()-frame*10/Number($("speed").value);
+  put("play","暂停");seq=requestAnimationFrame(tick)
+};
+$("scenario").onchange=choose;
+$("speed").onchange=()=>{start=performance.now()-frame*10/Number($("speed").value)};
+$("prev").onclick=()=>{stop();display(frame>run.steps[step][0]/10?run.steps[step][0]/10:run.steps[Math.max(0,step-1)][0]/10)};
+$("next").onclick=()=>{stop();display((run.steps[step+1]?.[0]??run.count*10)/10)};
+$("timeline").oninput=e=>{stop();display(Number(e.target.value))};
+function drag(e){
+  stop();const r=$("chart").getBoundingClientRect(),left=r.width<570?78:129;
+  display((e.clientX-r.left-left)/(r.width-left-16)*run.count)
+}
+$("chart").onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);drag(e)};
+$("chart").onpointermove=e=>{if(e.buttons&1)drag(e)};
+window.addEventListener("resize",signals);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+const view=$("imageView"),box=$("imageBox"),scales=[1,1.5,2,3,4,6];
+let zoom=0,grab=null,suppress=false;
+function selected(){return document.querySelector(".hot.on")}
+function magnify(index,focus=null){
+  const cx=focus?(focus.offsetLeft+focus.offsetWidth/2)/box.offsetWidth:(view.scrollLeft+view.clientWidth/2)/box.offsetWidth;
+  const cy=focus?(focus.offsetTop+focus.offsetHeight/2)/box.offsetHeight:(view.scrollTop+view.clientHeight/2)/box.offsetHeight;
+  zoom=Math.max(0,Math.min(scales.length-1,index));
+  put("scale",Math.round(scales[zoom]*100)+"%");
+  $("minus").disabled=$("fit").disabled=zoom===0;
+  $("plus").disabled=zoom===scales.length-1;
+  view.classList.toggle("expanded",zoom>0);box.style.width=(100*scales[zoom])+"%";
+  view.scrollLeft=zoom?box.offsetWidth*cx-view.clientWidth/2:0;
+  view.scrollTop=zoom?box.offsetHeight*cy-view.clientHeight/2:0;
+}
+$("plus").onclick=()=>magnify(zoom+1,zoom?null:selected());
+$("minus").onclick=()=>magnify(zoom-1);
+$("fit").onclick=()=>magnify(0);
+$("locate").onclick=()=>{
+  const focus=selected();if(!focus)return;
+  magnify(Math.max(zoom,view.clientWidth<630?3:2),focus);
+  view.focus({preventScroll:true});view.scrollIntoView({block:"nearest"});
+};
+view.onpointerdown=e=>{
+  suppress=false;
+  if(!zoom||e.pointerType!=="mouse"||e.button!==0)return;
+  grab={x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop,id:e.pointerId};
+};
+view.onpointermove=e=>{
+  if(!grab||e.pointerId!==grab.id)return;
+  if(!(e.buttons&1)){grab=null;view.classList.remove("dragging");return}
+  const x=e.clientX-grab.x,y=e.clientY-grab.y;
+  if(!suppress&&Math.hypot(x,y)<5)return;
+  if(!suppress){suppress=true;view.setPointerCapture(e.pointerId);view.classList.add("dragging")}
+  view.scrollLeft=grab.left-x;view.scrollTop=grab.top-y;
+};
+function release(){grab=null;view.classList.remove("dragging");setTimeout(()=>suppress=false,0)}
+view.onpointerup=release;view.onpointercancel=release;view.onlostpointercapture=release;
+view.addEventListener("click",e=>{if(suppress&&e.detail){e.preventDefault();e.stopPropagation()}},true);
+function trace(id){
+  const [type,key]=id.split(".");
+  const m=type==="mod"?db.modules[key]:null;
+  $("picker").value=id;
+  put("part",m?m.label:type==="net"?"网络  "+key:"全部步骤");
+  put("guide",m?[m.role,m.pins,m.check].join("\n"):"仅在断电时接线。按当前版型核对器件端子和孔位。");
+  const ul=$("connections");ul.replaceChildren();
+  for(const [i,w] of pageData().wires.entries()){
+    if(type==="mod"&&!w.keys.includes(key))continue;
+    if(type==="net"&&![w.net,w.other].includes(key))continue;
+    const li=node("li","");
+    li.append(node("b",String(i+1).padStart(2,"0")+"  ·  "+w.op+"  "+w.net+(w.other?" / "+w.other:"")),
+        node("span",w.desc+(w.via?"   ·   "+w.via:"")),node("small",w.tip));
+    ul.append(li);
+  }
+  ul.scrollTop=0;
+  all(".hot").forEach(k=>k.classList.toggle("on",k.dataset.target===id));
+  $("locate").disabled=!selected();
+  $("locate").title=selected()?"在图中放大选中的部件或网络":"请先选中图中可见的部件或网络";
+}
+$("picker").onchange=e=>trace(e.target.value);
+function picture(){
+  let data=pageData(),r=data.art[mode],previous=$("picker").value;
+  const nets=[...new Set(data.wires.flatMap(w=>[w.net,w.other]).filter(Boolean))];
+  let list=[["all","全部步骤  ·  "+data.wires.length],...Object.keys(db.modules).map(k=>["mod."+k,db.modules[k].label]),
+      ...nets.map(n=>["net."+n,"网络   "+n])];
+  options($("picker"),list);
+  $("art").src="data:image/png;base64,"+r.png;
+  let area=$("hotspots");area.replaceChildren();
+  const available=new Map(list);
+  for(const [type,key,x,y,w,h] of r.hits){
+    const id=type+"."+key;if(!available.has(id))continue;
+    const q=node("button","");q.className="hot";q.dataset.target=id;
+    q.setAttribute("aria-label",available.get(id));q.title=available.get(id);
+    Object.assign(q.style,{left:x+"%",top:y+"%",width:w+"%",height:h+"%"});
+    q.onclick=()=>trace(id);area.append(q);
+  }
+  magnify(0);
+  trace(available.has(previous)?previous:"all");
+  active("[data-mode]","mode",mode);active("[data-variant]","variant",variant);
+  const rows=$("rows");rows.replaceChildren();let lo=0,hi=0;
+  for(const item of data.prices){
+    const tr=node("tr",""),a=item.lo*item.qty,b=item.hi*item.qty;
+    lo+=a;hi+=b;
+    for(const v of [item.item,item.spec,item.qty,money(a)+" – "+money(b),item.note])tr.append(node("td",v));
+    rows.append(tr);
+  }
+  put("total","¥ "+money(lo)+" – "+money(hi));
+  put("material",data.wires.length+" 步装配　/　"+data.prices.length+" 项材料");
+}
+for(const b of all("[data-variant]"))b.onclick=()=>{variant=b.dataset.variant;picture()};
+for(const b of all("[data-mode]"))b.onclick=()=>{mode=b.dataset.mode;picture()};
+for(const b of all("[data-page]"))b.onclick=()=>{
+  stop();
+  const tab=b.dataset.page;
+  active("[data-page]","page",tab);
+  $("view").hidden=tab!=="view";$("physical").hidden=tab==="view";
+  $("assembly").hidden=tab!=="assembly";$("cost").hidden=tab!=="cost";
+  if(tab==="view")signals();else picture()
+};
+const params=new URLSearchParams(location.hash.substring(1));
+const initial=Number(params.get("case"));
+if(Number.isInteger(initial)&&initial>0&&initial<=db.runs.length)$("scenario").value=String(initial-1);
+choose();active("[data-page]","page","view");
+let startAt=Number(params.get("ms"));if(Number.isFinite(startAt)&&startAt>0)display(startAt/10);
+</script></body></html>
