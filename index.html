@@ -55,6 +55,13 @@ main p{color:var(--sub);max-width:49rem}
 .board .frame{background:white;border:1px solid #c3dbd3;box-shadow:none}
 .board .btn{background:var(--green);color:white;margin-top:22px}
 .board .btn:hover{background:#034d46}
+#hardware{padding-top:0;padding-bottom:57px;border:0;border-bottom:1px solid #bfd7d1;margin-bottom:50px;scroll-margin-top:25px}
+#hardware .strip{background:#163945}
+#hardware .ctas{margin:18px 0 0;gap:12px}
+#hardware .btn{margin-top:0}
+#hardware .ctas a.alt{background:#d7e9e4;color:#125445}
+#hardware .ctas a.alt:hover{background:#c4dfd7}
+.tape{display:flex;gap:15px;flex-wrap:wrap;line-height:1.4;font-size:.9rem;color:var(--green);border-top:1px solid #cfddd8;padding:16px 0 8px;margin:20px 0 0}
 aside{font-size:.94rem;color:var(--sub);padding:22px 27px;border-left:4px solid #0e826c;background:white;margin-top:48px;border-radius:4px 12px 12px 4px}
 footer{justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.88rem;color:#456360;padding:0 0 32px}
 footer a{color:var(--green)}
@@ -77,10 +84,10 @@ footer a{color:var(--green)}
 </nav>
 <div class="hero">
 <div>
-<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 电子实验工作台 · 3.3</div>
+<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 电子实验工作台 · 3.4</div>
 <h1>和 AI 一起，<br><span>做一场电子实验</span></h1>
-<p class="lead">从一句需求开始，比较主控、核对接线。看六个工位怎样分工、退回修改，再拖动时间轴，检查程序的每一次响应。</p>
-<div class="ctas"><a class="btn" href="#signals">试试信号回放 <span aria-hidden="true">↓</span></a><a href="https://github.com/yangwei251003/benchlab-studio/releases/latest">下载工作台 ↗</a></div>
+<p class="lead">从一句需求开始，查手册、选主控、写驱动。观察工位之间的交接和返修，再从接线图追到固件收发的字节。</p>
+<div class="ctas"><a class="btn" href="#hardware">体验硬件实验 <span aria-hidden="true">↓</span></a><a href="https://github.com/yangwei251003/benchlab-studio/releases/latest">下载工作台 ↗</a></div>
 </div>
 <a class="frame" href="studio.html">
 <img src="team.png" alt="桌面版协作工坊示例，六个角色在灯光下分工。打开脱敏协作记录">
@@ -90,8 +97,21 @@ footer a{color:var(--green)}
 </div>
 </header>
 <main class="wrap">
+<section class="board" id="hardware">
+<a class="frame" href="hardware.html">
+<img src="trace.png" width="1480" height="995" alt="已编译的 Nano 33 IoT 固件在虚拟 I²C 总线上的回放。打开采样数据">
+<div class="strip"><i class="lamp"></i> Nano 33 IoT · 指令仿真 <strong>查看收发字节 →</strong></div>
+</a>
+<div>
+<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 01 / 新硬件实验</div>
+<h2>只收到半包数据，<br>输出还可靠吗？</h2>
+<p>在接线图中选中 SDA，沿着它找出两个 I²C 地址。打开回放，点「压力」里的短读场景，筛选「错误与短写」，检查程序怎样处理异常。这里使用真实编译的固件和两个虚拟模块。</p>
+<div class="tape"><span>8 组场景</span><span>1,593 次断言</span><span>1,048 笔事务</span></div>
+<div class="ctas"><a class="btn" href="wiring.html">交互接线图 <span aria-hidden="true">→</span></a><a class="btn alt" href="hardware.html">故障回放 <span aria-hidden="true">→</span></a></div>
+</div>
+</section>
 <section id="signals">
-<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 01 / 信号实验</div>
+<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 02 / 信号实验</div>
 <h2>按住按键后，旋钮还管用吗？</h2>
 <p>同一份采样保持程序，分别在三块板的目标指令上运行。打开任一回放，找到按键生效的瞬间。继续拖动游标，比较旋钮原码与舵机脉宽。蓝线和黄线是操作示意，实际数据见回放。</p>
 <div class="charts">
@@ -103,14 +123,14 @@ footer a{color:var(--green)}
 <section class="board">
 <a class="frame" href="boards.png"><img src="boards.png" alt="主控比较，5 V、14 路输入时仅 Mega 2560 符合条件。打开大图" loading="lazy"></a>
 <div>
-<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 02 / 主控选择</div>
+<div class="kicker"><svg aria-hidden="true"><use href="#pulse"/></svg> 03 / 主控选择</div>
 <h2>十四路输入，哪块板接得下？</h2>
-<p>试着把条件限定为 5 V 和 14 路独立输入。在工作台支持的五种板卡中，Mega 2560 有足够的可用引脚，也符合电平要求。改成 3.3 V，结果就会改变。</p>
-<a class="btn" href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/BOARDS.md">查阅五种板卡与工具 <span aria-hidden="true">↗</span></a>
+<p>试着把条件限定为 5 V 和 14 路独立输入。在基础控制器的候选板中，Mega 2560 有足够的可用引脚，也符合电平要求。改成 3.3 V，结果就会改变。</p>
+<a class="btn" href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/BOARDS.md">了解基础控制器的选型 <span aria-hidden="true">↗</span></a>
 </div>
 </section>
 <aside><strong>这里是只读演示。</strong> 浏览器展示本地保存的软件验证数据，工坊只重放脱敏事件。演示不使用账号、不连接设备，也不代表实物运行。创建工程、编译和模型协作需要在 Windows 桌面版进行。</aside>
 </main>
-<footer class="wrap"><span>BenchLab Studio · MIT</span><a href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/MULTI_BOARD_TESTS.md">查看软件验收与限制 ↗</a><a href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/INSTALL_AGENT.md">给本地 Agent 的安装提示词 ↗</a></footer>
+<footer class="wrap"><span>BenchLab Studio · MIT</span><a href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/HARDWARE_TESTS.md">查看软件验收与限制 ↗</a><a href="https://github.com/yangwei251003/benchlab-studio/blob/main/docs/INSTALL_AGENT.md">给本地 Agent 的安装提示词 ↗</a></footer>
 </body>
 </html>

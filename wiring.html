@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-y3x4jj53h/R+T5HCqbL6Unc6r0mShO/9Z44k+9OtqEg='; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>BenchLab · 接线与装配</title>
+<style>
+:root{
+  color-scheme:light;--ink:#153a36;--muted:#526f6b;--border:#d5e4df;--light:#eef6f3;--green:#087760;
+  --dark:#0c3733;--mint:#99f5d0;--warn:#914817;--focus:#1f9981;--shadow:0 2px 5px #103a3510;
+  --mono:"Cascadia Mono",Consolas,"Liberation Mono","Microsoft YaHei UI",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.56 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;background:#f0f5f3;color:var(--ink);overflow-wrap:anywhere}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(22px,2.3vw,32px);letter-spacing:-.02em;line-height:1.35;margin:9px 0}
+h2{font-size:18px}h3{font-size:16px}
+small,.muted{font-size:13px;color:var(--muted)}
+code,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:.94em}
+button,input,select{font:inherit;color:inherit;min-height:39px;border-radius:9px;border:1px solid var(--border);background:#fff;padding:7px 12px;min-width:0;max-width:100%}
+button,select{cursor:pointer;font-weight:600}
+button:hover:not(:disabled),select:hover{border-color:#75b3a4;filter:brightness(.975)}
+button:active:not(:disabled){transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:disabled{cursor:default;opacity:.44}
+button.chosen,.primary{color:#fff;background:var(--green);border-color:var(--green)}
+button.clear{background:transparent;color:var(--green);border-color:transparent}
+[hidden]{display:none!important}
+.skip{position:fixed;left:5px;top:-100px;background:white;padding:10px;z-index:30;color:var(--green)}
+.skip:focus{top:5px}
+.wrap{max-width:1640px;margin:auto;padding:0 clamp(14px,3vw,46px)}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.hero{background:var(--dark);color:white}
+.hero .wrap{padding-block:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,30%);align-items:center;gap:20px}
+.brand{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mint);font-weight:700;letter-spacing:.07em}
+.brand svg{background:var(--mint);border-radius:8px;padding:4px}
+.brand small{margin-left:4px;border-left:1px solid #47726b;padding-left:15px;color:#cae7df;font-size:13px;letter-spacing:normal}
+.hero p{color:#c0ded6;font-size:14px}
+.hero .budgets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick{display:grid;gap:3px;border:1px solid #416b64;background:#164641;color:#c0ded6;padding:14px 15px;text-align:left;font-size:13px;border-radius:12px}
+.quick strong{color:var(--mint);font-size:clamp(18px,1.8vw,25px);font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums}
+.quick:hover{background:#20534d}
+.nav{background:#fff;border-bottom:1px solid var(--border)}
+.nav .wrap{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-block:10px}
+#tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#tabs button{display:flex;align-items:center;gap:7px;padding:8px 15px;border-color:transparent;background:transparent;color:var(--muted)}
+#tabs button.chosen{background:#e1f5ed;color:#00664f}
+#tabs svg{flex:none}
+.actions button{font-size:14px}
+main.wrap{padding-block:18px 38px}
+.panel{border:1px solid var(--border);background:#fff;border-radius:15px;box-shadow:var(--shadow);min-width:0;padding:18px}
+#work{display:grid;grid-template-columns:minmax(0,1fr) clamp(292px,24vw,355px);gap:16px;align-items:start}
+#visual{padding:0;overflow:hidden}
+.toolbar{padding:15px 17px 12px}
+.toolbar input{flex:1;min-width:min(145px,100%);background:#f6faf8}
+.toolbar select{max-width:min(215px,100%);font-size:14px}
+#clear{padding-inline:5px;font-size:14px}
+#stageHead{padding:0 17px 13px}
+#legend{display:flex;gap:8px 15px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+#legend span{display:inline-flex;align-items:center;gap:7px}
+#legend i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--wire);flex:none}
+#stage{position:relative;max-height:min(76vh,910px);min-height:260px;overflow:auto;scrollbar-color:#accac2 #f0f5f3;scrollbar-gutter:stable;overscroll-behavior-x:contain;border-block:1px solid var(--border)}
+#stage:focus-visible{outline-offset:-3px}
+.empty{display:grid;place-content:center;padding:42px 20px;gap:12px;text-align:center;min-height:250px}
+.caption{margin:0;padding:12px 17px;font-size:13px;color:var(--muted);background:#fbfdfc}
+#count{font-size:13px;color:var(--muted)}
+#layout{padding:4px 9px;font-size:13px;min-height:30px}
+#work:has(#guide[hidden]){grid-template-columns:minmax(0,1fr)}
+.compact{display:grid;gap:9px;padding:10px;background:#f4f9f7}
+.compact .line{display:block;background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.compact .line.active{border-color:var(--wire)}
+.compact .netname{padding:8px 12px;min-height:39px;width:100%;border:none;border-radius:0}
+.compact .netname .lbl{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.compact .pins{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 12px 12px}
+.compact .pin{min-height:35px}
+.compact .bridge{font:500 14px var(--mono);color:var(--muted)}
+#stageTitle{font-size:16px;line-height:1.5}
+#matrix{--label:148px;--module:146px;min-width:calc(var(--label) + var(--num) * var(--module))}
+.line,.heads{display:grid;grid-template-columns:var(--label) repeat(var(--num), minmax(0,1fr));align-items:stretch}
+.heads{position:sticky;top:0;z-index:4;background:#f3f8f6;border-bottom:1px solid var(--border)}
+.corner,.netname{position:sticky;left:0;z-index:3;display:flex;align-items:center;justify-content:flex-start;text-align:left;background:var(--cell,#f3f8f6);border-right:1px solid var(--border);padding:11px 12px}
+.corner{font-size:12px;color:var(--muted);font-weight:600}
+.station{display:flex;align-items:flex-start;flex-direction:column;gap:5px;padding:12px;border-right:1px solid var(--border);min-width:0;color:var(--ink)}
+.station strong{font-size:13px;line-height:1.45}
+.station .sub{font:600 12px/1.4 var(--mono);color:var(--muted)}
+.station .chip{width:24px;height:24px;flex:none;color:#417468}
+.station .function{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-overflow:ellipsis;font-size:12px;line-height:1.5}
+.idtag{font:700 13px/1.4 var(--mono);display:inline-block;border-radius:5px;background:#d9eae4;color:#234e45;padding:2px 7px}
+.idtag.main{background:var(--green);color:#fff}
+.station.pick{background:#d9f5ea}
+.line{--cell:#fff;border-bottom:1px solid #e7efeb;position:relative}
+.line:nth-child(odd){--cell:#fbfdfc}
+.line:last-child{border:0}
+.line.active{--cell:#e5f5f0;box-shadow:inset 3px 0 var(--wire)}
+.line:hover{--cell:#edf8f4}
+.line .netname{border:none;border-radius:0;padding:9px 10px;min-width:0;min-height:54px;background:var(--cell);font-size:14px}
+.line button:focus-visible{outline-offset:-3px;z-index:3}
+.line .netname{gap:9px;border-right:1px solid var(--border);display:flex;line-height:1.35}
+.line.active .netname{box-shadow:inset 4px 0 var(--wire)}
+.netname span.lbl{min-width:0;display:grid;gap:3px}
+.netname small{font:12px/1.35 var(--mono);font-weight:500}
+.terminal{display:flex;justify-content:center;align-items:center;position:relative;flex-direction:column;gap:4px;background:var(--cell);border-right:1px solid #e5eee9}
+.terminal:before{content:"";border-top:2px solid var(--wire);height:0;position:absolute;top:calc(50% - 1px);left:0;right:0}
+.terminal.first:before{left:50%}.terminal.last:before{right:50%}
+.terminal.outer:before{display:none}
+.active .terminal:before{border-width:4px;top:calc(50% - 2px)}
+.internal .terminal:before{border-style:dashed}
+.pin{position:relative;display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:29px;padding:4px 10px;border:1px solid var(--wire);border-radius:8px;background:#fff;color:#153936;font:600 13px/1.45 var(--mono)}
+.pin:before{content:"";border:2px solid var(--wire);width:7px;height:7px;border-radius:50%;flex:none}
+.pin.here{box-shadow:0 0 0 3px #81dbbd91;background:#fff}
+.pin.here:before{background:var(--wire)}
+.pin small{font-size:12px;display:block;color:#526a68}
+.carrier{padding:10px;background:#196056}
+.carrier .heads{background:#124f46;border-color:#397469}
+.carrier .corner,.carrier .station{background:#124f46;color:white;border-color:#327666}
+.carrier .station.pick{background:#256d5e}
+.carrier .station .chip,.carrier .function{color:#bcebdc}
+.carrier .line,.carrier .line:nth-child(odd){--cell:#196056;border-bottom:1px solid #2d7164}
+.carrier .line.active,.carrier .line:hover{--cell:#287568}
+.carrier .line .netname,.carrier .terminal{color:#fff;border-color:#327666}
+.carrier button.netname small,.carrier .station .sub{color:#d5f2e9}
+.carrier .pin{background:#104f49;color:white;border:1px solid #79ae9f}
+.carrier .pin small{color:#cae8de}
+.carrier .pin:before{border:3px solid #ffe099;background:#103b32;border-radius:50%;width:8px;height:8px}
+.carrier .pin.here{box-shadow:0 0 0 2px #f7daa2;border-color:#ffe099}
+.carrier .terminal:before{border-color:var(--copper)}
+.carrier .dot{background:var(--copper)}
+.carrier .idtag.main{background:var(--mint);color:var(--dark)}
+.paperboard{background:#e9f2ef;padding:14px}
+.boardtop{padding:1px 3px 12px;font-size:13px}
+.boardtop button{font-size:13px;min-height:32px;padding:5px 10px}
+.leads{display:flex;gap:8px;overflow-x:auto;padding:10px 10px 12px;max-height:160px;align-items:stretch}
+.leads button{display:grid;text-align:left;gap:4px;flex:1;min-width:174px;max-width:330px;align-content:start;padding:10px 12px;min-height:72px}
+.leads button small{font-size:12px;font-weight:400}
+.leads button code{font-size:13px}
+.leads button.here{background:#e6f7ef;border-color:var(--wire);box-shadow:inset 3px 0 var(--wire)}
+.leads button:focus-visible{outline-offset:-3px}
+#bread{width:100%;max-height:500px;display:block;overflow:visible}
+#bread text{font-family:var(--mono);font-weight:600}
+#bread .socket{cursor:pointer;outline:none}
+#bread .socket:focus rect,#bread .socket:hover rect{stroke:#208572;stroke-width:2;fill:#d9ffef}
+#jumpList{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;padding:14px 16px}
+#jumpList button{display:flex;flex-direction:column;align-items:stretch;text-align:left;font-size:13px;padding:10px;gap:3px}
+#jumpList .focus{background:#e7f7ef;border-color:var(--green)}
+#jumpList .hint{font:600 12px/1.45 var(--mono);color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:11px;min-width:0}
+#scope p{padding-top:9px}
+#guide{display:grid;gap:13px;position:sticky;top:10px}
+.eyebrow{font-size:13px;color:var(--green);font-weight:700;letter-spacing:.03em}
+#stepHead{display:grid;gap:8px;line-height:1.4}
+#stepHead h2{font-size:21px}
+#stepHead .signal{display:flex;align-items:center;gap:9px}
+#stepHead .badge{font-size:13px;background:#eaf5f0;color:var(--green);padding:3px 8px;border-radius:6px}
+#progress{width:100%;height:7px;display:block;border:none;background:#e2efea;border-radius:5px;overflow:hidden}
+#progress::-webkit-progress-bar{background:#e2efea}
+#progress::-webkit-progress-value{background:#138166;border-radius:6px}
+#progress::-moz-progress-bar{background:#138166;border-radius:6px}
+#pair{border-radius:12px;display:grid;gap:12px;position:relative;padding:14px;background:#eff6f3}
+.port{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:start;gap:9px}
+.port b{display:block;line-height:1.4;font:700 17px/1.35 var(--mono);margin-bottom:4px}
+.port small{display:block;line-height:1.5}
+.cap{position:relative;display:grid;place-items:center;width:25px;height:25px;border:2px solid var(--wire);background:white;color:#143a35;border-radius:50%;font-size:12px;font-weight:700}
+.port:first-child{position:relative}
+.port:first-child:before{position:absolute;content:"";left:11px;top:18px;height:calc(100% + 4px);border-left:3px solid var(--wire)}
+#hint{font-size:14px;color:var(--muted)}
+#hint strong{color:var(--ink)}
+#actions{display:flex;gap:7px;flex-wrap:wrap}
+#actions button{flex:1;font-size:14px;white-space:nowrap}
+#actions #checked{flex-basis:100%;font-size:15px}
+#actions #checked.done{background:#e2f7ee;border-color:#a1d6c4;color:#07664e}
+#scope{font-size:12px;color:var(--muted)}
+#list{display:grid;gap:6px;max-height:215px;overflow:auto}
+#list button{display:grid;grid-template-columns:23px minmax(0,1fr);align-items:center;gap:6px;text-align:left;padding:8px 9px;line-height:1.4;min-height:36px}
+#list .num{font:600 13px var(--mono);color:var(--muted)}
+#list .here{background:#ecfaf5;color:var(--green);border-color:#8ac9b8}
+#list button code{font-size:13px}
+.tip{font-size:13px;color:var(--warn);background:#fff5e7;border-radius:9px;padding:11px 13px}
+#materials{display:grid;gap:15px}
+#variants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.variant{display:grid;text-align:left;gap:6px;padding:18px 22px;font-size:15px;border-radius:14px}
+.variant strong{font:700 clamp(24px,3vw,34px)/1.25 var(--mono);color:var(--green)}
+.variant.chosen small{color:#d4f8ea}.variant.chosen strong{color:#b1ffe0}
+#stock{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#stock h2{margin-right:auto}
+#bill{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:12px 11px;border-bottom:1px solid #deebe5;vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600;background:#f2f8f5}
+td.amount,th.amount{text-align:right;font-variant-numeric:tabular-nums}
+#bill table{min-width:730px}
+#bill td:first-child{width:37%}
+#bill td small{display:block}
+#bill td.pending{color:var(--warn)}
+#bill td.ready{color:var(--green)}
+#bill tfoot td{font-weight:700;background:#eef8f3;color:var(--green)}
+#footprint{padding-top:12px}
+#modules,#inspection{margin-top:16px}
+#moduleCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px;margin-top:14px}
+.module{min-width:0;background:#f7faf9;border:1px solid #dce8e3;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.module.current{background:#eefaf5;border-color:#96d0bc}
+.module button{font-size:13px;min-height:31px;padding:4px 10px}
+.module p{font-size:14px;line-height:1.65}
+.module .cite{margin-top:auto;padding-top:7px;border-top:1px solid #dce8e3;display:flex;gap:5px;align-items:baseline;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.module .cite code{font-size:12px}
+.signals{display:flex;gap:6px;flex-wrap:wrap}
+.signals button{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding-inline:8px}
+.pinlist{max-height:130px;overflow:auto}
+ul{padding-left:20px;margin:9px 0}
+li+li{margin-top:5px}
+#inspection ul{columns:2;column-gap:32px;color:var(--muted);font-size:14px}
+#inspection li{break-inside:avoid}
+#note{padding:10px 0 0;color:var(--ink)}
+.legal{font-size:13px;color:var(--muted);padding-top:12px}
+#paper{display:none}
+@media(max-width:1099px){
+  #work{grid-template-columns:minmax(0,1fr)}
+  #guide{position:static;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 20px}
+  #guide>div:nth-child(2){grid-column:2;grid-row:1/5}
+  #guide>div:first-child{grid-column:1}
+  #scope{grid-column:1/-1}
+  #matrix{--module:142px}
+  #stage{max-height:65vh}
+}
+@media(max-width:800px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr);gap:11px;padding-block:16px}
+  .quick{padding:10px 12px}
+  .nav .wrap{padding-block:8px}
+  .actions{width:100%;justify-content:flex-end}
+  .actions button{padding:4px 10px;min-height:33px;font-size:13px}
+  #tabs{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+  #tabs button{justify-content:center;padding:8px 4px;font-size:14px}
+  .toolbar select{flex:1}
+  #guide{display:flex;flex-direction:column}
+  #guide>div:nth-child(2){order:2}
+  #guide>div:first-child{order:1}
+  #scope{order:3}
+  #inspection ul{columns:1}
+}
+@media(max-width:560px){
+  .wrap{padding-inline:11px}
+  main.wrap{padding-top:12px}
+  .panel{padding:13px}
+  #work{gap:11px}
+  .toolbar{padding:12px;gap:6px}
+  .toolbar input{flex-basis:100%}
+  .toolbar select{font-size:13px;padding-inline:5px}
+  #stageHead{padding:0 12px 10px}
+  .caption{padding-inline:12px}
+  #tabs svg{display:none}
+  #tabs button{font-size:13px}
+  #matrix{--label:110px;--module:125px}
+  .line button{font-size:13px;padding-inline:6px}
+  .station{padding:8px}
+  .pin{font-size:12px;padding-inline:6px;gap:4px}
+  .netname .dot{display:none}
+  .hero .budgets{gap:7px}
+  .hero .quick{font-size:12px}
+  #variants{gap:8px}
+  .variant{padding:12px}
+  .variant strong{font-size:20px}
+  #stock h2{width:100%}
+  .paperboard{padding-inline:8px}
+}
+
+#overview{padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,25%);gap:19px;align-items:start}
+#artboard{min-width:0}
+#scene{display:block;width:100%;min-width:700px;user-select:none;transition:width .25s ease}
+#scene [role=button]{cursor:pointer}
+#scene [role=button]:focus{outline:3px solid #fbca72}
+#sceneView{overflow:auto;max-height:max(76vh,540px);background:#103738;border-radius:14px;margin:13px 0;border:1px solid #1a4544}
+#deviceInfo{display:grid;gap:12px;max-height:82vh;overflow:auto;padding:6px}
+#deviceInfo .tag{width:max-content;border-radius:7px;background:#e2f6ed;color:#196e5c;padding:5px 10px;font-size:13px;font-weight:bold}
+#deviceInfo .group{display:flex;flex-direction:column;gap:7px}
+#deviceInfo .group button{padding:8px 10px;line-height:1.45;font-size:14px;text-align:left;display:flex;align-items:center;gap:7px}
+#deviceInfo .group button code{white-space:pre-wrap;line-height:1.6}
+#deviceInfo .more{font-size:14px;line-height:1.7;color:#42665f}
+#deviceInfo .state{border-radius:8px;padding:10px;background:var(--light)}
+#overview .row{flex-wrap:wrap}
+#overview .sky{font:600 12px/1.6 var(--mono);color:#107865;letter-spacing:1.7px}
+@media(max-width:1000px){#overview{grid-template-columns:1fr;padding:13px}#deviceInfo{max-height:none}}
+@media(prefers-reduced-motion:reduce){#scene{transition:none}}
+
+@media print{
+  body{background:white;font-size:10pt;color:black}
+  body>:not(#paper){display:none!important}
+  #paper{display:block}
+  #paper h2{margin:15px 0 5px;break-after:avoid}
+  #paper table{table-layout:fixed}
+  #paper th,#paper td{padding:4px;vertical-align:top;font-size:9pt;font-family:inherit;border:1px solid #aaa}
+  #paper tr{break-inside:avoid}
+  #paper th{color:#173832}
+  @page{size:A4 landscape;margin:12mm}
+}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">跳到接线图</a>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="brand">
+        <svg width="29" height="29" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#103b36" stroke-width="2" stroke-linejoin="round">
+          <circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="9" r="2.5"/><circle cx="5" cy="19" r="2.5"/>
+          <path d="M5 8v8m0-3h7l4.5-4M12 13v6h7"/>
+        </svg>
+        BenchLab <small>接线与装配</small>
+      </div>
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+    </div>
+    <div class="budgets" id="quick"></div>
+  </div>
+</header>
+<nav class="nav" aria-label="工程视图">
+  <div class="wrap">
+    <div id="tabs">
+      <button id="panorama"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 1.5 18 6v8l-8 4.5L2 14V6ZM2 6l8 4.5L18 6m-8 4.5v8"/></svg>整机示意</button>
+      <button data-view="sys"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="3" width="5" height="5" rx="1"/><rect x="13" y="12" width="5" height="5" rx="1"/><path d="M7 5.5h3v9h3M5 12v5m-2.5-2.5h5"/></svg>系统接线</button>
+      <button data-view="bb"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3.5" height="13" width="17" rx="2"/><path d="M2 10h16M5 6v2m5-2v2m5-2v2M5 12v2m5-2v2m5-2v2"/></svg>面包板</button>
+      <button data-view="pcb"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M7 1v3m6-3v3M7 16v3m6-3v3M1 7h3m-3 6h3m12-6h3m-3 6h3"/><rect x="8" y="8" width="4" height="4"/></svg>PCB 载板</button>
+      <button data-view="cost"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8.5"/><path d="M6 5.5l4 5 4-5M6 10.5h8M6 13h8m-4-2.5v5"/></svg>用料预算</button>
+    </div>
+    <div class="row actions"><button id="csv">导出接线表</button><button id="print">打印全套</button></div>
+  </div>
+</nav>
+<main id="main" class="wrap">
+  <noscript>请在信任此文件且允许本地脚本的浏览器中打开。整个视图可离线使用。</noscript>
+  <section id="overview" class="panel" aria-label="整机装配示意" hidden>
+    <div id="artboard">
+      <div class="row between">
+        <div><p class="sky">ASSEMBLY &nbsp; / &nbsp; CONCEPT</p><h2 id="skytitle">整机示意</h2></div>
+        <div class="row"><button id="sbb">面包板型</button><button id="spcb">PCB 型</button>
+        <button id="zoom">放大</button><button id="allwire">全部连线</button></div>
+      </div>
+      <div id="sceneView" tabindex="0" role="region" aria-label="模块与线束概念布局，可横向滚动">
+        <svg id="scene" xmlns="http://www.w3.org/2000/svg" aria-label="选择模块或线束查看作用和对应端点" role="group"></svg>
+      </div>
+      <div class="row between"><span class="muted">点模块看作用，点线束查引脚。黄色标识为外部供电，细虚线表示同网。</span><button id="sceneGo" class="primary">去逐线接线</button></div>
+      <p class="caption">按选型和网络绘制的装配概念图。图标、轮廓、接口位置与线长仅作示意。实际引脚及落点请点开对应接线页，安装尺寸、供电和机械兼容性需按实物再核。</p>
+    </div>
+    <div id="deviceInfo" aria-live="polite"></div>
+  </section>
+  <section id="work" aria-label="接线和逐线核对">
+    <div id="visual" class="panel">
+      <div class="row toolbar">
+        <input id="find" aria-label="搜索网络、模块或引脚" type="search" placeholder="搜索网络、模块或引脚" maxlength="80" autocomplete="off">
+        <select id="device" aria-label="选择模块"></select>
+        <select id="protocol" aria-label="选择信号类型"></select>
+        <button id="clear" class="clear">重置</button>
+      </div>
+      <div id="stageHead">
+        <div class="row between"><h2 id="stageTitle"></h2><div class="row"><span id="count"></span><button id="layout">端点列表</button></div></div>
+        <div id="legend"></div>
+      </div>
+      <div id="stage" role="region" aria-label="交互接线图，可横向滚动" tabindex="0"></div>
+      <p class="caption" id="caption"></p>
+    </div>
+    <aside id="guide" class="panel" aria-label="逐线核对">
+      <div class="stack">
+        <div class="row between"><span id="stepLabel" class="eyebrow">逐线核对</span><small id="fraction"></small></div>
+        <progress id="progress" value="0" max="1" aria-label="当前版型已核对"></progress>
+        <div id="stepHead" aria-live="polite"></div>
+        <div id="pair"></div>
+        <p id="hint"></p>
+        <div id="actions">
+          <button id="checked" class="primary">标记已核对</button>
+          <button id="prev">← 上一根</button><button id="next">下一根 →</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="row between"><h3>本网络的连接</h3><small id="partCount"></small></div>
+        <div id="list"></div>
+      </div>
+      <div id="scope">
+        <div class="tip">断电接线。先接公共地，再接信号，最后接电源线。通电前独立复核。</div>
+        <p>勾选仅本页有效，切换版型分别记录。人工核对不能代替实物测试。</p>
+      </div>
+    </aside>
+  </section>
+  <section id="materials" aria-label="材料和估价" hidden>
+    <div id="variants"></div>
+    <div class="panel">
+      <div id="stock">
+        <h2 id="billTitle"></h2>
+        <select id="stockMode" aria-label="筛选备料状态">
+          <option value="all">全部物料</option><option value="need">仅看待购</option>
+          <option value="stock">已有库存</option><option value="extra">仅看耗材</option>
+        </select>
+        <button id="bomCsv">导出本版物料</button>
+      </div>
+      <div id="bill" role="region" aria-label="采购清单" tabindex="0"></div>
+      <p id="footprint" class="muted"></p>
+    </div>
+  </section>
+  <section id="modules" class="panel">
+    <div class="row between"><h2>模块与作用</h2><small>点选引脚定位网络，资料 ID 对应工程来源记录。</small></div>
+    <div id="moduleCards"></div>
+  </section>
+  <section id="inspection" class="panel">
+    <h2>接线前复核</h2>
+    <p id="note"></p>
+    <ul id="tips"></ul>
+    <div class="legal">仅检查声明的引脚、网络、总线和金额。请按资料核实实际器件、电气条件及机械尺寸。载板图表达连接器与网络的逻辑关系，尚未做实物验证、封装复核或制板规则检查。</div>
+  </section>
+</main>
+<section id="paper" aria-label="纸质装配清单"></section>
+<script type="application/json" id="data">{"title":"双端 I²C 总线 · 虚拟装配样例","board":"U1","budget":250,"modules":[{"id":"U1","name":"Arduino Nano 33 IoT","role":"按 50 ms 调度读写，处理回绕和上下阈值。","price":165,"logicV":3.3,"source":"a55466fc29e6f8509e694332"},{"id":"U2","name":"INPUT · 虚拟采样端","role":"响应 0x11 寄存器读取，返回 0 至 255 或注入故障。","price":12,"logicV":3.3,"source":"156ff7618e68eb196af3ad31","address":"0x49","powerV":3.3},{"id":"U3","name":"PANEL · 虚拟状态端","role":"接收状态、读数和累计失败数，模拟设备拒绝写入。","price":10,"logicV":3.3,"source":"b55bc8d43e10056905747f70","address":"0x26","powerV":3.3}],"note":"软件示例。两端为虚拟器件，价格用来演示计算，来源标识为示例内容摘要。不可据图采购或上电。","nets":[{"name":"GND","type":"ground","volts":0,"from":"U1.GND","to":["U2.GND","U3.GND"],"sys":[{"a":"U1.GND","b":"U2.GND"},{"a":"U1.GND","b":"U3.GND"}],"bb":[{"a":"U1.GND","b":"B1.A1"},{"a":"U2.GND","b":"B1.B1"},{"a":"U3.GND","b":"B1.C1"}],"pcb":[{"a":"U1.GND","b":"J1.1"},{"a":"U2.GND","b":"J2.1"},{"a":"U3.GND","b":"J3.1"}],"page":1},{"name":"SDA","line":"SDA","type":"i2c","bus":"Wire","volts":3.3,"from":"U1.A4","to":["U2.SDA","U3.SDA"],"sys":[{"a":"U1.A4","b":"U2.SDA"},{"a":"U1.A4","b":"U3.SDA"}],"bb":[{"a":"U1.A4","b":"B1.F1"},{"a":"U2.SDA","b":"B1.G1"},{"a":"U3.SDA","b":"B1.H1"}],"pcb":[{"a":"U1.A4","b":"J1.2"},{"a":"U2.SDA","b":"J2.2"},{"a":"U3.SDA","b":"J3.2"}],"page":1},{"name":"SCL","line":"SCL","type":"i2c","bus":"Wire","volts":3.3,"from":"U1.A5","to":["U2.SCL","U3.SCL"],"sys":[{"a":"U1.A5","b":"U2.SCL"},{"a":"U1.A5","b":"U3.SCL"}],"bb":[{"a":"U1.A5","b":"B1.A2"},{"a":"U2.SCL","b":"B1.B2"},{"a":"U3.SCL","b":"B1.C2"}],"pcb":[{"a":"U1.A5","b":"J1.3"},{"a":"U2.SCL","b":"J2.3"},{"a":"U3.SCL","b":"J3.3"}],"page":1},{"name":"3V3","type":"power","volts":3.3,"from":"U1.3V3","to":["U2.VCC","U3.VCC"],"sys":[{"a":"U1.3V3","b":"U2.VCC"},{"a":"U1.3V3","b":"U3.VCC"}],"bb":[{"a":"U1.3V3","b":"B1.F2"},{"a":"U2.VCC","b":"B1.G2"},{"a":"U3.VCC","b":"B1.H2"}],"pcb":[{"a":"U1.3V3","b":"J1.4"},{"a":"U2.VCC","b":"J2.4"},{"a":"U3.VCC","b":"J3.4"}],"page":1}],"firmware":{"SDA":"A4","SCL":"A5"},"extras":[{"name":"面包板和跳线","scope":"bb","price":10},{"name":"载板及插座","scope":"pcb","price":26}],"boards":[17],"jacks":{"U1":"J1","U2":"J2","U3":"J3"},"report":{"modules":3,"nets":4,"tips":["I²C 请核对板载上拉、电平、地址焊桥和总线负载。","部分模块未附引脚清单，请分别核对原厂引脚表和实物丝印。","程序引脚仅核对所声明的映射。请用实际固件和板级配置复核复用功能及默认总线引脚。","估算只含表内物料。断电接线，先核对极性、通断、电源余量及输入耐压。"],"bb":197.0,"bb_total":197.0,"pcb":213.0,"pcb_total":213.0},"items":[{"id":"U1","name":"Arduino Nano 33 IoT","role":"按 50 ms 调度读写，处理回绕和上下阈值。","price":165,"logicV":3.3,"source":"a55466fc29e6f8509e694332","qty":1,"stock":0,"need":1,"scope":"both","total":165.0,"buy":165.0},{"id":"U2","name":"INPUT · 虚拟采样端","role":"响应 0x11 寄存器读取，返回 0 至 255 或注入故障。","price":12,"logicV":3.3,"source":"156ff7618e68eb196af3ad31","address":"0x49","powerV":3.3,"qty":1,"stock":0,"need":1,"scope":"both","total":12.0,"buy":12.0},{"id":"U3","name":"PANEL · 虚拟状态端","role":"接收状态、读数和累计失败数，模拟设备拒绝写入。","price":10,"logicV":3.3,"source":"b55bc8d43e10056905747f70","address":"0x26","powerV":3.3,"qty":1,"stock":0,"need":1,"scope":"both","total":10.0,"buy":10.0},{"name":"面包板和跳线","scope":"bb","price":10,"qty":1,"stock":0,"need":1,"total":10.0,"buy":10.0},{"name":"载板及插座","scope":"pcb","price":26,"qty":1,"stock":0,"need":1,"total":26.0,"buy":26.0}]}</script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id);
+const D = JSON.parse($("data").textContent);
+const devices = new Map(D.modules.map(m => [m.id, m]));
+const names = {sys:"系统接线",bb:"面包板",pcb:"PCB 载板",cost:"用料预算"};
+const palette = {
+  ground:["地线","#49596d","#e2eff0"], power:["供电","#c24d32","#ffab8f"],
+  i2c:["I²C","#087864","#86f1cb"], spi:["SPI","#5147a7","#d8cbff"],
+  uart:["UART","#2563a6","#8fceff"], gpio:["GPIO","#9b5b12","#ffe69c"],
+  pwm:["PWM","#9f4169","#ffb4d4"], analog:["模拟","#1e718a","#7cd8ff"],
+  other:["信号","#62762f","#dbf29a"], internal:["板内","#6f7080","#dbeadf"]
+};
+const scenes = {
+  sys:["按模块看完整网络","同一横线上的引脚相连，空位没有接点。点选网络查看每一对端点。虚线表示板内连接，无需外加跳线。"],
+  bb:["面包板孔位","元件面朝上。每一列的 A–E 五孔相通，F–J 五孔相通，中沟两侧隔离。B1.A1 表示第 1 块板的 A 行第 1 孔。模块外置，用跳线接到标注孔。请先确认实际面包板的连通方式。"],
+  pcb:["载板连接器分配","每个模块对应一组载板插座。J1.2 表示 J1 的第 2 脚，模块侧仍按引脚名接线。色线表示同网导通，焊盘位置为逻辑示意，不能用作生产文件。"]
+};
+const money = n => "¥" + Number(n).toFixed(2);
+const modOf = end => end.slice(0,end.indexOf("."));
+const pinOf = end => end.slice(end.indexOf(".")+1);
+const endpoints = n => [n.from,...n.to];
+const signal = n => [n.bus || palette[n.type][0], n.line || "", n.volts+" V"].filter(Boolean).join(" · ");
+const address = m => m.address == null ? "" : "0x"+Number(m.address).toString(16).toUpperCase().padStart(2,"0");
+const allTypes = Array.from(new Set(D.nets.map(n=>n.type)));
+const select = (input,label,value) => input.add(new Option(label,value));
+function el(tag,cls="",text){
+  const e = document.createElement(tag);
+  if (cls) e.className=cls;
+  if (text!==undefined) e.textContent=String(text);
+  return e;
+}
+function button(label,cls,fn,aria){
+  const b=el("button",cls,label);
+  b.type="button";
+  b.addEventListener("click",fn);
+  if(aria)b.setAttribute("aria-label",aria);
+  return b;
+}
+function toggle(b,on,cls="chosen"){
+  b.classList.toggle(cls,on);
+  b.setAttribute("aria-pressed",String(on));
+}
+function tint(e,n){
+  e.style.setProperty("--wire",palette[n.type][1]);
+  e.style.setProperty("--copper",palette[n.type][2]);
+  return e;
+}
+const dot = n => tint(el("i","dot"),n);
+const badge = m => el("span","idtag"+(m.id===D.board?" main":""),m.id);
+function stockRows(v){return D.items.filter(x=>x.scope===v||x.scope==="both")}
+function pinInfo(n){
+  if(!D.firmware||!Object.hasOwn(D.firmware,n.name))return "";
+  return "程序映射 "+D.board+"."+D.firmware[n.name];
+}
+function focusMain(){
+  if($("main").getBoundingClientRect().top<0)$("main").scrollIntoView({block:"start"});
+}
+
+// A wire is selected by its original network and local index. Filters never
+// renumber the stored checkmarks or silently mix two assembly variants.
+let panel="sys", variant="bb", selected=0, local=0;
+let compact=Boolean(window.matchMedia?.("(max-width: 560px)").matches);
+const done={sys:new Set(),bb:new Set(),pcb:new Set()};
+const byVariant={};
+for (const v of ["sys","bb","pcb"]){
+  byVariant[v]=D.nets.flatMap((n,k)=>n[v].map((wire,j)=>({k,j,wire,id:k+"."+j})));
+}
+function filters(){
+  const q=$("find").value.trim().toLowerCase();
+  const dev=$("device").value, type=$("protocol").value;
+  return D.nets.flatMap((n,k)=>{
+    if(!n[panel].length||type&&n.type!==type)return [];
+    const ends=endpoints(n);
+    if(dev&&!ends.some(x=>modOf(x)===dev))return [];
+    if(q){
+      const words=[n.name,signal(n),...ends,...ends.map(x=>devices.get(modOf(x)).name),
+        ...n[panel].flatMap(w=>[w.a,w.b])];
+      if(!words.join(" ").toLowerCase().includes(q))return [];
+    }
+    return [k];
+  });
+}
+function resetFilters(){
+  $("find").value="";
+  $("device").value="";
+  $("protocol").value="";
+}
+
+let scenic=false, focused=D.board, activeNet=-1, showAll=true, enlarged=false;
+function paintAssembly(){
+  const shield=variant==="pcb", plate=$("scene"), view=$("deviceInfo");
+  const board=devices.get(D.board), stuff=D.modules.filter(m=>!m.builtin);
+  const primary=devices.get(focused)||board;
+  const strips=shield?1:Math.max(1,D.boards.length);
+  const height=Math.max(444,106+Math.ceil(stuff.length/2)*228,180+strips*239);
+  const cy=height/2, offset=p=>cy+(p-(strips+1)/2)*239;
+  const colX=(page,col)=>500+(col-(D.boards[page-1]+1)/2)*Math.min(15,272/Math.max(1,D.boards[page-1]-1));
+  const rowY=(page,row)=>offset(page)+(row>4?14+12*(row-5):-62+12*row);
+  const hole=end=>{
+    const [,page,row,col]=end.match(/^B([0-9]+)\.([A-J])([0-9]+)$/);
+    return [colX(+page,+col),rowY(+page,row.charCodeAt(0)-65)];
+  };
+  const related=m=>D.nets.flatMap((n,k)=>endpoints(n).filter(x=>modOf(x)===m.id).map(x=>({n,k,x})));
+  const connections=related(primary);
+  toggle($("sbb"),!shield);toggle($("spcb"),shield);
+  toggle($("allwire"),showAll);toggle($("zoom"),enlarged);
+  $("zoom").textContent=enlarged?"适合窗口":"放大";
+  $("skytitle").textContent=(shield?"PCB 载板":"面包板")+"型   ·   "+money(D.report[variant]);
+  plate.style.width=enlarged?"145%":"100%";
+  plate.setAttribute("viewBox","0 0 1000 "+height);
+  plate.replaceChildren();view.replaceChildren();
+  const svg=(par,tag,attrs={},txt)=>{
+    const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+    if(txt!==undefined)e.textContent=txt;
+    par.appendChild(e);return e;
+  };
+  function boxSvg(par,x,y,w,h,fill,r=0,outline="none",sw=1){
+    return svg(par,"rect",{x,y,width:w,height:h,fill,rx:r,stroke:outline,"stroke-width":sw});
+  }
+  function circle(par,cx,cy,r,fill,border="none",width=1){return svg(par,"circle",{cx,cy,r,fill,stroke:border,"stroke-width":width})}
+  function word(par,x,y,title,size=14,fill="#edfff6",anchor="middle",weight=600){
+    return svg(par,"text",{x,y,fill,"text-anchor":anchor,"font-size":size,"font-weight":weight},title);
+  }
+  function path(par,d,stroke,w,dash=""){
+    return svg(par,"path",{d,stroke,fill:"none","stroke-width":w,"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":dash});
+  }
+  function clickable(g,description,fn){
+    g.setAttribute("role","button");g.setAttribute("tabindex","0");g.setAttribute("aria-label",description);
+    svg(g,"title",{},description);g.addEventListener("click",fn);
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}});
+  }
+  const defs=svg(plate,"defs"),pattern=svg(defs,"pattern",{id:"dots",width:22,height:22,patternUnits:"userSpaceOnUse"});
+  circle(pattern,11,11,1.1,"#285550");
+  const tones={gold:["#ffe5a7","#ab692c"],tin:["#f2fbff","#799797"],blue:["#1e7aa2","#145487"],
+               teal:["#178974","#0e544f"],violet:["#77629f","#473b70"],white:["#fcfffb","#c2d9d5"]};
+  for(const [name,[start,end]] of Object.entries(tones)){
+    const g=svg(defs,"linearGradient",{id:"ink-"+name,x1:"0",y1:"0",x2:"0.3",y2:"1"});
+    svg(g,"stop",{offset:0,"stop-color":start});svg(g,"stop",{offset:1,"stop-color":end});
+  }
+  const ink=id=>"url(#ink-"+id+")";
+  boxSvg(plate,0,0,1000,height,"url(#dots)");
+  boxSvg(plate,24,22,952,height-44,"none",21,"#365f5b",1.6);
+  for(const x of [41,959])for(const y of [39,height-39]){
+    circle(plate,x,y,6,ink("tin"),"#092822",3);path(plate,"M"+(x-3)+" "+(y+3)+"l6 -6","#47605f",1.6);
+  }
+  word(plate,65,46,"BENCHLAB   /   "+(shield?"CARRIER":"BREADBOARD"),13,"#9ed7cb","start");
+  word(plate,944,46,D.modules.length+" MODULES    ·    "+D.nets.length+" NETS",13,"#9ed7cb","end");
+  for(let page=1;page<=strips;page++){
+  const carrier=svg(plate,"g",{transform:"translate(0 "+(offset(page)-cy)+")"});
+  const face=shield?ink("teal"):ink("white");
+  boxSvg(carrier,345,cy-89,310,204,"#072d2e",15);
+  boxSvg(carrier,344,cy-98,312,203,shield?"#063932":"#8ca59e",14);
+  boxSvg(carrier,344,cy-104,312,202,face,14,shield?"#62c1ac":"white",1.6);
+  if(shield){
+    for(let i=0;i<6;i++){
+      const y=cy-65+i*25;
+      path(carrier,"M381 "+y+"h42l24 "+(cy-y)/2+"H551l28 "+(y-cy)/2+"h38","#45a891",1.7);
+      for(const x of [423,579])circle(carrier,x,y,2.6,"#155f57","#85baa7");
+    }
+    for(const x of [361,639])for(const y of [cy-88,cy+82])circle(carrier,x,y,6,"#103735",ink("gold"),3);
+    boxSvg(carrier,432,cy-18,136,36,"#13574b",5,"#d2edde");
+    word(carrier,500,cy+5,"CONNECTOR",14);
+  }else{
+    for(let row=0;row<10;row++){
+      const y=rowY(page,row)-offset(page)+cy;
+      for(let col=1;col<=D.boards[page-1];col++){
+        const x=colX(page,col);
+        boxSvg(carrier,x-3.2,y-3.2,6.4,6.4,"#476367",1.5,"#acbdbb");
+        if(row===0 && (col===1||col%5===0))word(carrier,x,cy-87,String(col),10,"#3a5451");
+      }
+      word(carrier,354,y+4,String.fromCharCode(65+row),9,"#3a5451");
+      word(carrier,646,y+4,String.fromCharCode(65+row),9,"#3a5451");
+    }
+    boxSvg(carrier,365,cy-4,270,8,"#afc2be",3);
+    word(carrier,500,cy+88,"B"+page+"    /    "+D.boards[page-1]+" × 10",12,"#39625b");
+  }
+  word(carrier,500,cy+127,shield?"载板插座 · 逻辑分配":"面包板 · 外置模块",15,"#b3ddd0");
+  }
+  if(!shield){
+    for(const n of D.nets)for(const lead of n.bb){
+      if(!lead.bridge)continue;
+      const [x,y]=hole(lead.a),[u,v]=hole(lead.b);
+      path(plate,"M"+x+" "+y+"L"+u+" "+v,palette[n.type][1],3);
+      circle(plate,x,y,3.5,"#254647");circle(plate,u,v,3.5,"#254647");
+    }
+  }
+  const groups=[[],[]],positions=new Map();
+  stuff.forEach((m,i)=>groups[i%2].push(m));
+  groups.forEach((arr,side)=>arr.forEach((m,j)=>{
+    positions.set(m.id,{side,x:side?839:161,y:cy+(j-(arr.length-1)/2)*228});
+  }));
+  function focusModule(m){
+    focused=m.id;activeNet=-1;showAll=false;paintAssembly();
+  }
+  function focusLine(uid,k){
+    focused=uid;activeNet=k;showAll=false;paintAssembly();
+  }
+  const cables=[];
+  const targets=[[],[]];
+  for(const m of stuff){
+    const {x,y,side}=positions.get(m.id);
+    const sign=side?-1:1, core=m.id===D.board;
+    const g=svg(plate,"g",{transform:"translate("+x+" "+y+")"});
+    const highlight=m.id===focused||activeNet>=0&&endpoints(D.nets[activeNet]).some(x=>modOf(x)===m.id);
+    if(highlight)boxSvg(g,-109,-75,218,154,"#ffffff08",16,"#89f9c1",2.4);
+    const r=related(m).filter(v=>v.n.type!=="internal");
+    clickable(g,m.id+" · "+m.name,()=>focusModule(m));
+    boxSvg(g,-96,-58,192,131,"#092a2e",11);
+    boxSvg(g,-96,-60,192,125,"#092c36",11);
+    boxSvg(g,-96,-64,192,125,ink(core?"blue":m.address!=null?"violet":"teal"),10,"#74b7bd",1.4);
+    for(let z=-1;z<=1;z+=2)for(const y0 of [-49,46])circle(g,z*78,y0,5,"#0f4349",ink("gold"),2.5);
+    for(let i=-2;i<=2;i++)for(const j of [-1,1]){
+      path(g,"M"+j*22+" "+i*8+"h"+j*19+"l"+j*16+" "+i*9+"h"+j*13,core?"#61b9ce":"#73bfac",1);
+      boxSvg(g,j*27-6,i*8-1.7,12,3.4,ink("tin"));
+      boxSvg(g,i*8-1.7,j*27-6,3.4,12,ink("tin"));
+    }
+    boxSvg(g,-25,-24,50,50,"#172932",4,"#7c9595");
+    boxSvg(g,-20,-19,40,40,"#263943",2);
+    circle(g,-16,-14,2,"#a1bbbe");
+    word(g,0,5,m.id,15);
+    if(m.supply==="external"){
+      boxSvg(g,-sign*94-16,-16,32,32,ink("tin"),3,"#385768");
+      boxSvg(g,-sign*104-6,-11,12,22,"#293a47",2);
+      const cx=-sign*118;
+      path(g,"M"+(-sign*108)+" 0h"+(-sign*10)+"v-80h"+(sign*36),"#f6c56d",4);
+      word(g,-sign*39,-82,"外部供电",13,"#ffdc90");
+    }
+    if(m.address!=null)word(g,0,50,address(m),13,"#d8e8ff");
+    if(core)word(g,0,49,"MCU",13);
+    if(shield)word(g,sign*69,-34,D.jacks[m.id],11,"#ffe8b0");
+    const name=m.name.replace(/\s+/g,' ');
+    word(g,0,102,name.length>22?name.slice(0,21)+"…":name,15);
+    r.forEach(({n,k,x:endpoint},i)=>{
+      const dy=(i-(r.length-1)/2)*Math.min(15,65/Math.max(1,r.length-1));
+      targets[side].push({x:x+sign*85,y:y+dy,side,k,n,uid:m.id,endpoint});
+    });
+  }
+
+  targets.forEach((arr,side)=>arr.forEach((v,i)=>{
+    const sign=side?-1:1;
+    const dy=(i-(arr.length-1)/2)*Math.min(14,129/Math.max(1,arr.length-1));
+    const landing=v.n[variant].find(w=>w.a===v.endpoint);
+    if(!landing)return;
+    const [x2,y2]=shield?[side?623:377,cy+dy]:hole(landing.b);
+    const x1=v.x+sign*(40+i%5*8);
+    const d="M"+v.x+" "+v.y+" C"+x1+" "+v.y+" "+x1+" "+y2+" "+x2+" "+y2;
+    const selected=activeNet===v.k||activeNet<0&&(showAll||connections.some(z=>z.k===v.k));
+    cables.push({...v,selected,d,x2,y2});
+  }));
+  cables.sort((a,b)=>Number(a.selected)-Number(b.selected));
+  for(const v of cables){
+    const g=svg(plate,'g',{opacity:v.selected?1:.16});
+    const fg=palette[v.n.type][2];
+    const t=v.n[variant].find(w=>w.a===v.endpoint);
+    clickable(g,v.n.name+"  "+v.endpoint+(t?" ↔ "+t.b:""),()=>focusLine(v.uid,v.k));
+    path(g,v.d,"#071f25",v.selected?8:5);
+    path(g,v.d,fg,v.selected?4.5:2.5);
+    circle(g,v.x,v.y,4.7,"#173b43",ink("gold"),2);
+    if(activeNet===v.k)word(g,v.side?696:304,v.y-12,t.b,12,"#ffffff");
+  }
+  for(const v of cables){
+    const fg=palette[v.n.type][2];
+    const g=svg(plate,"g",{opacity:v.selected?1:.47});
+    circle(g,v.x2,v.y2,shield?4.8:3.9,"#112529",fg,2.3);
+    const label=v.n[variant].find(w=>w.a===v.endpoint).b;
+    clickable(g,label+" ← "+v.endpoint,()=>focusLine(v.uid,v.k));
+  }
+  const locations=new Map();
+  for(const v of cables){
+    if(!locations.has(v.k))locations.set(v.k,[]);
+    locations.get(v.k).push(v);
+  }
+  for(const [k,points] of locations){
+    if(!points[0].selected||activeNet<0&&showAll||!shield&&points.length>5)continue;
+    const first=points[0],color=palette[first.n.type][shield?2:1];
+    for(const v of points.slice(1)){
+      const cx=shield?500+(k%7-3)*17:first.x2;
+      path(plate,"M"+first.x2+" "+first.y2+" C"+cx+" "+first.y2+" "+cx+" "+v.y2+" "+v.x2+" "+v.y2,color,3,"5 5");
+    }
+  }
+  word(plate,500,height-38,"CONCEPT   /   非机械尺寸图   ·   端子位置以接线表为准",13,"#98beb8");
+  const row=el("div","row");
+  row.append(el("span","tag",primary.id),el("span","muted",primary.id===D.board?"主控":primary.builtin?"板载":primary.supply==="external"?"外部独立供电":"外置模块"));
+  view.append(row,el("h2","",primary.name),el("p","more",primary.role));
+  if(primary.note)view.append(el("p","muted",primary.note));
+  if(primary.supply==="external")view.append(el("p","tip","单独核对外部供电口、电压和接地。不要将两个输出正端直接并联。"));
+  const costs=el("p","state",money(primary.price)+"　"+(primary.owned?"已备":"单价估算")+(primary.address!=null?"　"+address(primary):""));
+  view.append(costs);
+  const choose=el("select");choose.setAttribute("aria-label","查看整机模块");
+  for(const m of D.modules)select(choose,m.id+" · "+m.name,m.id);
+  choose.value=primary.id;
+  choose.onchange=()=>focusModule(devices.get(choose.value));
+  view.append(choose,el("h3","",primary.id+" 连接到哪里"));
+  const nets=el("div","group");
+  for(const {x,n,k} of connections){
+    const port=n[variant].find(w=>w.a===x);
+    const b=button("","",()=>focusLine(primary.id,k));
+    const label=x+(port?" → "+port.b:"")+"  ·  "+n.name;
+    b.append(dot(n),el("code","",label));toggle(b,k===activeNet);
+    nets.append(b);
+    if(k===activeNet){
+      nets.append(el("small","",signal(n)+"    "+endpoints(n).join(" ↔ ")));
+      nets.append(button("定位到对应接线","primary",()=>{
+        scenic=false;panel=port?variant:"sys";locate(k,positionFor(k,x));
+      }));
+    }
+  }
+  if(!connections.length)nets.append(el("small","","未声明外接线，请核对板载关系与供电。"));
+  view.append(nets);
+  const built=D.modules.filter(m=>m.builtin);
+  if(built.length){
+    view.append(el("h3","","板载功能"));
+    for(const m of built)view.append(button(m.id+" · "+m.name,"",()=>focusModule(m)));
+  }
+}
+$("panorama").onclick=()=>{scenic=true;draw()};
+$("sbb").onclick=()=>{variant="bb";paintAssembly()};
+$("spcb").onclick=()=>{variant="pcb";paintAssembly()};
+$("zoom").onclick=()=>{enlarged=!enlarged;paintAssembly()};
+$("allwire").onclick=()=>{showAll=true;activeNet=-1;paintAssembly()};
+$("sceneGo").onclick=()=>{changePanel(variant,true);focusMain()};
+
+function changePanel(to,reset=false){
+  scenic=false;
+  if(to==="bb"||to==="pcb")variant=to;
+  if(panel!==to)local=0;
+  panel=to;
+  if(reset)resetFilters();
+  draw(true);
+}
+function pinpoint(k,j=0,reveal=true){
+  selected=k;
+  local=Math.max(0,j);
+  draw(reveal);
+}
+function locate(k,j=0){
+  scenic=false;
+  resetFilters();
+  if(panel==="cost"||!D.nets[k][panel].length)panel="sys";
+  pinpoint(k,j,true);
+  focusMain();
+}
+function positionFor(k,endpoint){
+  const mode=panel==="cost"||!D.nets[k][panel].length?"sys":panel;
+  return Math.max(0,D.nets[k][mode].findIndex(w=>w.a===endpoint||w.b===endpoint));
+}
+function keepVisible(container,child,top,left){
+  if(!child)return;
+  const frame=container.getBoundingClientRect(), box=child.getBoundingClientRect();
+  if(box.top<frame.top+top)container.scrollTop+=box.top-frame.top-top-3;
+  else if(box.bottom>frame.bottom)container.scrollTop+=box.bottom-frame.bottom+6;
+  if(left!==null){
+    if(box.left<frame.left+left)container.scrollLeft+=box.left-frame.left-left-4;
+    else if(box.right>frame.right)container.scrollLeft+=box.right-frame.right+6;
+  }
+}
+function revealStep(){
+  const stage=$("stage"),list=$("list");
+  if(panel==="bb"){
+    const strip=stage.querySelector(".leads");
+    if(strip)keepVisible(strip,strip.querySelector(".here"),0,0);
+    keepVisible(stage,stage.querySelector(".aim"),0,0);
+  }
+  else{
+    const row=stage.querySelector(".line.active");
+    const heads=stage.querySelector(".heads"),label=stage.querySelector(".corner");
+    const target=row?.querySelector(".pin.here.end")||row?.querySelector(".pin.here");
+    if(row)keepVisible(stage,row,heads?.offsetHeight||0,null);
+    if(target)keepVisible(stage,target,heads?.offsetHeight||0,label?.offsetWidth||0);
+  }
+  keepVisible(list,list.querySelector(".here"),0,null);
+}
+function compactView(keys){
+  const view=el("div","compact");
+  for(const k of keys){
+    const n=D.nets[k],active=k===selected,wire=n[panel][local];
+    const row=tint(el("div","line"+(active?" active":"")),n);
+    const title=button("","netname",()=>pinpoint(k));
+    const label=el("span","lbl");
+    label.append(el("b","",n.name),el("small","",signal(n)));
+    title.append(dot(n),label);
+    title.setAttribute("aria-pressed",String(active));
+    const pins=el("div","pins");
+    for(const [i,end] of endpoints(n).entries()){
+      const j=positionFor(k,end);
+      const lid=panel==="pcb"?end+" ↔ "+n.pcb[j].b:end;
+      const hit=active&&wire&&(wire.a===end||wire.b===end);
+      if(i)pins.append(el("span","bridge",panel==="pcb"?"·":"─"));
+      const p=button(lid,"pin"+(hit?" here":""),()=>pinpoint(k,j));
+      p.title=devices.get(modOf(end)).name;
+      pins.append(p);
+    }
+    row.append(title,pins);
+    view.append(row);
+  }
+  return view;
+}
+function chip(){
+  const icon=svg("svg",{class:"chip",viewBox:"0 0 24 24","aria-hidden":"true",fill:"none",stroke:"currentColor","stroke-width":1.6});
+  icon.append(svg("rect",{x:5,y:5,width:14,height:14,rx:2.5}),
+    svg("path",{d:"M8 1v4m4-4v4m4-4v4M8 19v4m4-4v4m4-4v4M1 8h4m-4 4h4m-4 4h4M19 8h4m-4 4h4m-4 4h4"}),
+    svg("circle",{cx:9,cy:9,r:1.1,fill:"currentColor",stroke:"none"}),
+    svg("path",{d:"M10 15h5v-5"}));
+  return icon;
+}
+function matrix(keys){
+  const pcb=panel==="pcb";
+  const area=el("div",pcb?"carrier":"");
+  area.id="matrix";
+  const mods=D.modules.filter(m=>!(pcb&&m.builtin));
+  area.style.setProperty("--num",mods.length);
+  const top=el("div","heads");
+  top.append(el("div","corner",pcb?"网络 / 插座脚":"网络 / 电平"));
+  for(const m of mods){
+    const station=el("div","station"+($("device").value===m.id?" pick":""));
+    const line=el("div","row");
+    line.append(chip(),badge(m));
+    const role=pcb?D.jacks[m.id]:m.id===D.board?"主控":m.builtin?"板内":address(m);
+    if(role)line.append(el("span","sub",role));
+    station.append(line,el("strong","",m.name),el("small","function",m.role));
+    station.title=m.role;
+    top.append(station);
+  }
+  area.append(top);
+  for(const k of keys){
+    const n=D.nets[k],active=selected===k;
+    const r=tint(el("div","line"+(active?" active":"")+(n.type==="internal"?" internal":"")),n);
+    const name=button("","netname",()=>pinpoint(k),"查看 "+n.name+"，"+signal(n));
+    const label=el("span","lbl");
+    label.append(el("span","",n.name),el("small","",signal(n)));
+    name.append(dot(n),label);
+    name.setAttribute("aria-pressed",String(active));
+    r.append(name);
+    const wires=n[panel],ends=endpoints(n);
+    const locations=mods.map(m=>ends.filter(x=>modOf(x)===m.id));
+    const start=locations.findIndex(a=>a.length),stop=locations.length-1-[...locations].reverse().findIndex(a=>a.length);
+    for(let i=0;i<mods.length;i++){
+      const cls="terminal"+(i===start?" first":i===stop?" last":i<start||i>stop?" outer":"");
+      const col=el("div",cls);
+      for(const end of locations[i]){
+        const idx=positionFor(k,end);
+        const w=wires[local];
+        const hit=active&&w&&(w.a===end||w.b===end);
+        const txt=pcb?end+" ↔ "+wires[idx].b:end;
+        const b=button("", "pin"+(hit?" here"+(pcb||w.b===end?" end":""):""),
+                       ()=>pinpoint(k,idx,true),n.name+"，"+txt);
+        b.title=txt+" · "+mods[i].name;
+        const value=el("span","",pcb?wires[idx].b:pinOf(end));
+        if(pcb)value.append(el("small","",pinOf(end)));
+        b.append(value);
+        col.append(b);
+      }
+      r.append(col);
+    }
+    area.append(r);
+  }
+  return area;
+}
+
+function svg(tag,attrs={},text){
+  const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [a,b] of Object.entries(attrs))node.setAttribute(a,String(b));
+  if(text!==undefined)node.textContent=String(text);
+  return node;
+}
+function breadboard(keys){
+  const current=D.nets[selected],page=current.page,cols=D.boards[page-1];
+  const wrap=el("div"),area=el("div","paperboard"),top=el("div","row between boardtop");
+  const visible=new Set(keys);
+  const nBoard=el("b","","B"+page+" · "+cols+" 列 / "+(cols*10)+" 孔");
+  const controls=el("div","row");
+  if(D.boards.length>1){
+    for(let i=1;i<=D.boards.length;i++){
+      const target=keys.find(k=>D.nets[k].page===i);
+      const b=button("B"+i,"",()=>pinpoint(target));
+      b.disabled=target===undefined;
+      toggle(b,i===page);
+      controls.append(b);
+    }
+  }else controls.append(el("span","muted","高亮圆孔可定位到具体接线"));
+  top.append(nBoard,controls);
+  const pitch=36,W=cols*pitch+88,H=435;
+  const board=svg("svg",{id:"bread",viewBox:"0 0 "+W+" "+H,role:"group","aria-label":"B"+page+" 面包板孔位，可点击已分配的孔"});
+  const holder=el("div");
+  holder.style.minWidth=(cols===30?860:540)+"px";
+  holder.append(board);
+  const rowSet="ABCDEFGHIJ";
+  const x=c=>62+(c-1)*pitch;
+  const y=r=>76+(r*27)+(r>=5?31:0);
+  const slot=hole=>{
+    const a=/^B(\d+)\.([A-J])(\d+)$/.exec(hole);
+    const r=rowSet.indexOf(a[2]);
+    return {r,c:+a[3],x:x(+a[3]),y:y(r)};
+  };
+  const box=(x,y,w,h,fill,rx=8,stroke="none")=>svg("rect",{x,y,width:w,height:h,rx,fill,stroke});
+  const text=(x,y,value,fill="#546e69",size=14)=>svg("text",{x,y,fill,"font-size":size,"text-anchor":"middle"},value);
+  board.append(box(4,35,W-8,367,"#cbdcd8",17),box(4,30,W-8,366,"#fcfdfc",16,"#b1c9c2"),
+    box(18,210,W-36,17,"#e9eeeb",4,"#d7e1de"),text(W/2,223,"中沟 · 上下隔离","#708781",12));
+  // Fill unoccupied sockets too so filtering one bus cannot suggest free holes.
+  const used=new Map(),links=[];
+  D.nets.forEach((n,k)=>{
+    if(n.page!==page)return;
+    n.bb.forEach((w,j)=>{
+      used.set(w.b,{k,j,w});
+      if(w.bridge){used.set(w.a,{k,j,w});links.push({k,j,w})}
+    });
+  });
+  for(let c=1;c<=cols;c++){
+    board.append(text(x(c),57,c),text(x(c),382,c));
+    for(const half of [0,5]){
+      const node=used.get("B"+page+"."+rowSet[half]+c);
+      if(node){
+        const fill=palette[D.nets[node.k].type][1],focused=node.k===selected;
+        const bg=box(x(c)-13,y(half)-13,26,134,fill,11,fill);
+        bg.setAttribute("opacity",focused ? .19 : visible.has(node.k) ? .085 : .035);
+        board.append(bg);
+      }
+    }
+  }
+  let callout;
+  for(let r=0;r<10;r++){
+    board.append(text(24,y(r)+5,rowSet[r]),text(W-24,y(r)+5,rowSet[r]));
+    for(let c=1;c<=cols;c++){
+      const address="B"+page+"."+rowSet[r]+c;
+      const occ=used.get(address);
+      const cx=x(c),cy=y(r);
+      const g=svg("g",{});
+      g.append(box(cx-7,cy-7,14,14,"#d6dedb",3,"#b8c9c4"),box(cx-3.7,cy-3.7,7.4,7.4,"#526960",1));
+      if(occ){
+        const {k,j,w}=occ,on=selected===k,focused=on&&j===local;
+        const color=palette[D.nets[k].type][1];
+        const content=address+" · "+D.nets[k].name+" · "+w.a+" ↔ "+w.b;
+        g.append(svg("title",{},content),svg("circle",{cx,cy,r:on?8:6,fill:color,stroke:"#fff","stroke-width":1.5}));
+        g.setAttribute("aria-label",content);
+        if(!visible.has(k))g.setAttribute("opacity",.37);
+        else{
+          g.setAttribute("role","button");
+          g.setAttribute("tabindex","0");
+          g.setAttribute("class","socket"+(focused?" aim":""));
+          g.addEventListener("click",()=>pinpoint(k,j,true));
+          g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pinpoint(k,j,true)}});
+        }
+        if(focused){
+          g.append(svg("circle",{cx,cy,r:12,fill:"none",stroke:color,"stroke-width":2.5}));
+          if(!w.bridge)callout={r,cx,cy,content:w.a+"  ↔  "+w.b,color};
+        }
+      }
+      board.append(g);
+    }
+  }
+  for(const {k,j,w} of links){
+    const a=slot(w.a),b=slot(w.b),color=palette[D.nets[k].type][1];
+    const d="M"+a.x+" "+a.y+" C"+(a.x+30)+" "+a.y+" "+(b.x-30)+" "+b.y+" "+b.x+" "+b.y;
+    const hit=k===selected&&j===local;
+    board.append(svg("path",{d,stroke:"#fff","stroke-width":hit?9:6,fill:"none","pointer-events":"none"}),
+                 svg("path",{d,stroke:color,"stroke-width":hit?6:3,fill:"none",opacity:visible.has(k)?1:.3,"pointer-events":"none"}));
+  }
+  if(callout){
+    const {r,cx,cy,content,color}=callout,above=r<5;
+    const width=Math.min(W-12,Math.max(180,Array.from(content).length*12+32));
+    const mid=Math.min(W-width/2-6,Math.max(width/2+6,cx));
+    const pos=above?15:420;
+    const call=text(mid,pos+5,content,"white",14);
+    if(Array.from(content).length*14>width-14){
+      call.setAttribute("textLength",width-20);call.setAttribute("lengthAdjust","spacingAndGlyphs");
+    }
+    board.append(svg("path",{d:"M"+(cx+12)+" "+cy+" H"+(cx+16)+" V"+pos+" H"+mid,
+      stroke:color,"stroke-width":2.5,fill:"none","pointer-events":"none"}),box(mid-width/2,pos-13,width,26,color,7),call);
+  }
+  area.append(top,holder);
+  const strip=tint(el("div","leads"),current);
+  current.bb.forEach((wire,j)=>{
+    const module=wire.bridge?null:devices.get(modOf(wire.a));
+    const b=button("","",()=>pinpoint(selected,j));
+    b.append(el("code","",wire.a+" ↔ "+wire.b),el("small","",module?module.name:"连接同一网络的两个孔组"));
+    b.title=module?module.role:"请使用跨列跳线";
+    toggle(b,j===local,"here");
+    strip.append(b);
+  });
+  wrap.append(strip,area);
+  const cards=el("div");cards.id="jumpList";
+  for(const k of keys){
+    const n=D.nets[k];
+    if(n.page!==page)continue;
+    const b=button("","",()=>pinpoint(k));
+    const heading=el("span","row");
+    heading.append(dot(n),el("b","",n.name));
+    const places=n.bb.flatMap(w=>w.bridge?[pinOf(w.a),pinOf(w.b)]:[pinOf(w.b)]);
+    b.append(heading,el("span","hint",places.join(" · ")),el("small","",signal(n)));
+    toggle(b,selected===k,"focus");
+    cards.append(b);
+  }
+  wrap.append(cards);
+  return wrap;
+}
+
+function describe(w,index){
+  const end=index?w.b:w.a;
+  if(panel==="bb"&&(index||w.bridge)){
+    const half="ABCDE".includes(pinOf(end)[0])?"A–E":"F–J";
+    return modOf(end)+" 面包板 · "+half+" 孔组";
+  }
+  if(panel==="pcb"&&index)return "载板插座 · "+devices.get(modOf(w.a)).name;
+  return devices.get(modOf(end)).name;
+}
+function guide(keys){
+  const included=new Set(keys);
+  const subset=byVariant[panel].filter(a=>included.has(a.k));
+  const step=subset.findIndex(a=>a.k===selected&&a.j===local);
+  const record=subset[step],net=D.nets[selected],wire=record.wire;
+  const checked=done[panel].has(record.id);
+  $("fraction").textContent=done[panel].size+" / "+byVariant[panel].length+" 已核对";
+  $("progress").max=byVariant[panel].length;
+  $("progress").value=done[panel].size;
+  const internal=net.type==="internal";
+  $("stepLabel").textContent=(internal?"板内核对":wire.bridge?"跨列跳线":"逐线核对")+" · "+(step+1)+"/"+subset.length;
+  const title=el("div","signal");
+  title.append(dot(net),el("h2","",net.name));
+  const facts=el("div","row");
+  facts.append(el("span","badge",signal(net)));
+  const bound=pinInfo(net);
+  if(bound)facts.append(el("small","mono",bound));
+  $("stepHead").replaceChildren(title,facts);
+  const pair=tint($("pair"),net);
+  pair.replaceChildren();
+  [wire.a,wire.b].forEach((end,j)=>{
+    const part=el("div","port"),content=el("div");
+    content.append(el("b","",end),el("small","",describe(wire,j)));
+    part.append(el("span","cap",j?"B":"A"),content);
+    pair.append(part);
+  });
+  const note=internal?"板内连接，仅核对资料，无需外接。":wire.bridge?"同侧两列用一根短跳线连通。":
+    panel==="sys"?"两端属于同一网络。切换到面包板或载板看具体落点。":
+    panel==="bb"?"用一根跳线把模块引脚接到标记孔。":"按模块丝印将引脚接到对应载板插座脚。";
+  $("hint").replaceChildren(el("strong","",note));
+  if(net.note)$("hint").append(" "+net.note);
+  if(net.source)$("hint").append(el("div","mono muted","资料 "+net.source));
+  const check=$("checked");
+  check.textContent=checked?"✓ 已核对 · 撤销":"标记已核对";
+  toggle(check,checked,"done");
+  check.onclick=()=>{
+    if(checked)done[panel].delete(record.id);else done[panel].add(record.id);
+    guide(keys);
+  };
+  for(const [name,offset] of [["prev",-1],["next",1]]){
+    const target=subset[step+offset];
+    $(name).disabled=!target;
+    $(name).onclick=()=>{if(target)pinpoint(target.k,target.j,true)};
+  }
+  $("partCount").textContent=net[panel].length+(internal?" 条板内关联":" 根");
+  const list=$("list");
+  list.replaceChildren();
+  net[panel].forEach((w,j)=>{
+    const d=done[panel].has(selected+"."+j);
+    const b=button("","",()=>pinpoint(selected,j,true));
+    b.append(el("span","num",d?"✓":String(j+1).padStart(2,"0")),el("code","",w.a+" ↔ "+w.b));
+    toggle(b,j===local,"here");
+    list.append(b);
+  });
+  keepVisible(list,list.querySelector(".here"),0,null);
+}
+
+function draw(reveal=false){
+  const costing=panel==="cost"&&!scenic;
+  $("work").hidden=costing||scenic;$("materials").hidden=!costing;
+  $("overview").hidden=!scenic;
+  toggle($("panorama"),scenic);
+  document.querySelectorAll("[data-view]").forEach(b=>toggle(b,!scenic&&b.dataset.view===panel));
+  if(scenic){paintAssembly();modules();return}
+  if(costing){materials();modules();return}
+  const keys=filters();
+  if(!keys.includes(selected)){selected=keys[0]??0;local=0}
+  if(keys.length)local=Math.min(local,D.nets[selected][panel].length-1);
+  const stage=$("stage"),guidePane=$("guide"),oldX=stage.scrollLeft,oldY=stage.scrollTop;
+  $("layout").hidden=panel==="bb";
+  $("layout").textContent=compact?"接线矩阵":"端点列表";
+  $("stageTitle").textContent=compact&&panel!=="bb"?names[panel]+" · 端点列表":scenes[panel][0];
+  $("count").textContent=keys.length+" / "+D.nets.filter(n=>n[panel].length).length+" 个网络";
+  $("caption").textContent=compact&&panel==="sys"?"每个卡片中的端点属于同一网络。点引脚查看对应连线。板内连接仅核对资料，无需外接。":scenes[panel][1];
+  const legend=$("legend");
+  legend.replaceChildren();
+  for(const t of allTypes.filter(t=>keys.some(k=>D.nets[k].type===t))){
+    const row=el("span");
+    row.append(dot({type:t}),palette[t][0]);
+    legend.append(row);
+  }
+  guidePane.hidden=!keys.length;
+  if(!keys.length){
+    const none=el("div","empty");
+    const noExternal=!byVariant[panel].length;
+    none.append(el("h2","",noExternal?"没有需要外接的网络":"没有符合条件的接线"),
+                el("p","muted",noExternal?"请查看模块说明和预算。":"可尝试输入模块编号、引脚名称或网络名。"));
+    if(!noExternal)none.append(button("清除筛选","",()=>{resetFilters();draw(true)}));
+    stage.replaceChildren(none);
+  }else{
+    stage.replaceChildren(panel==="bb"?breadboard(keys):compact?compactView(keys):matrix(keys));
+    stage.scrollLeft=oldX;stage.scrollTop=oldY;
+    guide(keys);
+    if(reveal)revealStep();
+  }
+  modules();
+}
+function modules(){
+  const box=$("moduleCards");
+  box.replaceChildren();
+  for(const m of D.modules){
+    const card=el("article","module"+($("device").value===m.id?" current":""));
+    const head=el("div","row between"),labels=el("div","row");
+    labels.append(badge(m),el("small","",m.id===D.board?"主控板":m.builtin?"板内器件":m.supply==="passive"?"无源器件":m.supply==="external"?"独立供电":"外接模块"));
+    if(m.address)labels.append(el("code","",address(m)));
+    head.append(labels);
+    const related=D.nets.flatMap((n,k)=>endpoints(n).filter(x=>modOf(x)===m.id).map(x=>({n,k,x})));
+    if(related.length)head.append(button("只看此模块","",()=>{
+      resetFilters();$("device").value=m.id;
+      changePanel("sys");focusMain();
+    }));
+    card.append(head,el("h3","",m.name),el("p","",m.role));
+    if(m.note)card.append(el("p","muted",m.note));
+    const ratings=[];
+    if(m.powerV)ratings.push("供电 "+m.powerV+" V");
+    if(m.logicV)ratings.push("逻辑 "+m.logicV+" V");
+    if(ratings.length)card.append(el("small","",ratings.join(" · ")));
+    const area=el("div","signals pinlist");
+    for(const {n,k,x} of related){
+      const b=button("","",()=>locate(k,positionFor(k,x)),x+" · "+n.name);
+      b.append(dot(n),el("code","",pinOf(x)));
+      b.title=n.name+" · "+signal(n);
+      area.append(b);
+    }
+    if(related.length)card.append(area);
+    const foot=el("div","cite");
+    foot.append("资料",el("code","",m.source));
+    card.append(foot);
+    box.append(card);
+  }
+}
+
+function tableHead(cells,start){
+  const head=el("thead"),r=el("tr");
+  cells.forEach((value,i)=>r.append(el("th",i>=start?"amount":"",value)));
+  head.append(r);
+  return head;
+}
+function itemKind(item){
+  if(item.builtin)return "板载";
+  if(item.id)return item.id;
+  return item.scope==="both"?"共用耗材":item.scope==="bb"?"面包板耗材":"载板耗材";
+}
+const columns=["物料","类别","单价 / 元","需求","已备","补购","补购 / 元"];
+function materials(){
+  const all=$("variants");
+  all.replaceChildren();
+  for(const v of ["bb","pcb"]){
+    const pay=D.report[v],total=D.report[v+"_total"];
+    const card=button("","variant",()=>{variant=v;materials()});
+    const line=el("div","row between");
+    line.append(el("span","",names[v]+" · 补购估算"));
+    if(D.budget!=null)line.append(el("span","",pay>D.budget?"超预算 "+money(pay-D.budget):"预算余 "+money(D.budget-pay)));
+    card.append(line,el("strong","",money(pay)),el("small","","全购 "+money(total)+"　已备折合 "+money(total-pay)));
+    toggle(card,variant===v);all.append(card);
+  }
+  const mode=$("stockMode").value;
+  $("billTitle").textContent=names[variant]+" · 物料明细";
+  const lines=stockRows(variant).filter(row=>mode==="all"||
+    (mode==="need"&&row.need)||(mode==="stock"&&row.stock)||(mode==="extra"&&!row.id));
+  const table=el("table"),body=el("tbody");
+  table.append(tableHead(columns,2),body);
+  let cents=0;
+  for(const item of lines){
+    const tr=el("tr"),name=el("td");
+    name.append(el("strong","",item.name));
+    if(item.note)name.append(el("small","",item.note));
+    if(item.source)name.append(el("small","mono","资料 "+item.source));
+    tr.append(name,el("td","",itemKind(item)));
+    for(const val of [money(item.price),item.qty,item.stock,item.need])tr.append(el("td","amount",val));
+    tr.append(el("td","amount "+(item.need?"pending":"ready"),item.builtin?"已计入主板":item.need?money(item.buy):"已备齐"));
+    body.append(tr);
+    cents+=Math.round(item.buy*100);
+  }
+  if(!lines.length){
+    const tr=el("tr"),cell=el("td","","当前筛选条件下没有物料。");
+    cell.colSpan=columns.length;
+    tr.append(cell);body.append(tr);
+  }
+  const foot=el("tfoot"),row=el("tr"),label=el("td","",mode==="all"?"本版补购合计":"筛选内补购小计");
+  label.colSpan=columns.length-1;
+  row.append(label,el("td","amount",money(cents/100)));
+  foot.append(row);table.append(foot);
+  $("bill").replaceChildren(table);
+  $("footprint").textContent="单价为人民币估算。两个方案分开计价，共用物料不重复购买。"
+    +(D.budget!=null?" 本项目补购预算为 "+money(D.budget)+"。":"")
+    +" 所列数量来自工程清单，已备状态以实际库存为准。导出包含本版全部物料。";
+}
+function billRows(v){
+  return [[...columns,"本版全购 / 元","文档 ID","备注"],...stockRows(v).map(item=>[
+    item.name,itemKind(item),item.price,item.qty,item.stock,item.need,item.buy,item.total,item.source||"",item.note||""])];
+}
+function tableRows(v){
+  return [["网络","类型 / 电平","端点 A","端点 B","程序映射","说明"],
+    ...D.nets.flatMap(n=>n[v].map(w=>[n.name,signal(n),w.a,w.b,pinInfo(n),
+      [w.bridge?"跨列跳线":n.type==="internal"?"板内，无需外接":"",n.note||""].filter(Boolean).join(" · ")]))];
+}
+function saveCSV(file,rows){
+  // Cells are single-line strings or validated numbers. Prefix text that
+  // spreadsheet applications could otherwise interpret as a formula.
+  const cell=value=>{
+    let s=String(value);
+    if(typeof value==="string"&&/^[\s\u0000-\u001f]*[=+\-@＝＋－＠]/.test(s))s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  };
+  const text="\ufeff"+rows.map(row=>row.map(cell).join(",")).join("\r\n")+"\r\n";
+  const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
+  const a=el("a");a.href=url;a.download=file;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+function printSheets(){
+  const paper=$("paper");
+  const sheet=(title,rows)=>{
+    const table=el("table"),body=el("tbody");
+    table.append(tableHead(rows[0],Infinity),body);
+    for(const values of rows.slice(1)){
+      const tr=el("tr");
+      for(const v of values)tr.append(el("td","",v));
+      body.append(tr);
+    }
+    paper.append(el("h2","",title),table);
+  };
+  paper.replaceChildren(el("h1","",D.title),el("p","",$("intro").textContent));
+  if(D.note)paper.append(el("p","",D.note));
+  sheet("模块与作用",[["编号","型号","作用","地址","文档 ID","说明"],
+    ...D.modules.map(m=>[m.id,m.name,m.role,address(m),m.source,m.note||""])]);
+  paper.append(el("h2","","接线前复核"),el("p","",D.report.tips.join(" ")));
+  for(const v of ["sys","bb","pcb"]){
+    if(byVariant[v].length)sheet(names[v]+" · "+scenes[v][1],tableRows(v));
+    if(v!=="sys")sheet(names[v]+" · 补购估算 "+money(D.report[v]),billRows(v));
+  }
+}
+
+document.title=D.title+" · BenchLab";
+$("title").textContent=D.title;
+$("intro").textContent=D.modules.length+" 个模块　·　"+D.nets.length+" 个网络　·　主控 "+D.board+"  "+devices.get(D.board).name;
+for(const v of ["bb","pcb"]){
+  const b=button("","quick",()=>{variant=v;changePanel("cost")});
+  b.append(el("span","",names[v]+"补购估算 ›"),el("strong","",money(D.report[v])));
+  $("quick").append(b);
+}
+$("note").textContent=D.note||"";
+$("note").hidden=!D.note;
+for(const msg of D.report.tips)$("tips").append(el("li","",msg));
+select($("device"),"全部模块","");
+for(const m of D.modules)select($("device"),m.id+" · "+m.name,m.id);
+select($("protocol"),"全部信号","");
+for(const t of allTypes)select($("protocol"),palette[t][0],t);
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>changePanel(b.dataset.view)));
+$("device").addEventListener("change",()=>draw(true));
+$("protocol").addEventListener("change",()=>draw(true));
+$("layout").addEventListener("click",()=>{compact=!compact;draw(true)});
+$("find").addEventListener("input",()=>draw(true));
+$("clear").addEventListener("click",()=>{resetFilters();draw(true)});
+$("stockMode").addEventListener("change",materials);
+$("bomCsv").addEventListener("click",()=>saveCSV("BenchLab-"+variant+"-BOM.csv",billRows(variant)));
+$("csv").addEventListener("click",()=>{
+  const rows=[["版型",...tableRows("sys")[0]]];
+  for(const v of ["sys","bb","pcb"])for(const row of tableRows(v).slice(1))rows.push([names[v],...row]);
+  saveCSV("BenchLab-wiring.csv",rows);
+});
+$("print").addEventListener("click",()=>window.print());
+window.addEventListener("beforeprint",printSheets);
+draw();
+})();
+</script>
+</body>
+</html>
