@@ -1,6 +1,7 @@
 -r requirements-core.txt
 # ARM emulation, OpenGL, serial, audio and capture
 unicorn==2.1.4
+lupa==2.9
 moderngl==5.12.0
 glcontext==3.3.0
 pyserial==3.5

@@ -19,7 +19,7 @@ import zlib
 
 ROOT=Path(__file__).resolve().parents[1]
 TEXT={".cpp",".ino",".cjs",".ini",".py",".csv",".svg",".c",".h",".ld",".md",".txt",".ps1",".json",".cmd",".epcb2",".tsv"}
-FIXED={".gitignore",".gitattributes","LICENSE","assets/io-report.html","assets/studio.html","assets/gallery.html"}
+FIXED={".gitignore",".gitattributes","LICENSE","assets/io-report.html","assets/studio.html","assets/gallery.html","assets/forge-trace.html","assets/forge-wiring.html"}
 REQUIRED={"lab/case_edits.py","docs/OPEN_IO.md","firmware/io_driver.c","lab/io_plan.py","lab/io_fixture.py","assets/io-report.html","README.md","LICENSE","CHANGELOG.md","CONTRIBUTING.md","SECURITY.md","THIRD_PARTY.md","main.py",
           "bench.py","install.cmd","start.cmd","requirements-core.txt","requirements-lab.txt",
           "requirements.txt","requirements-mcp.txt","integrations/benchlab/SKILL.md","integrations/bench_mcp.py",
@@ -39,6 +39,14 @@ REQUIRED.update({"lab/targets.py","lab/selection.py","lab/target_ui.py","lab/tar
                  "firmware/ports/platformio.ini","firmware/ports/sampled.c","tests/test_board_cpu.py","tests/test_board_clock.py",
                  "tests/test_setup_boards.py","tests/test_board_workflow.py","tests/test_board_options.py","tests/test_targets.py",
                  "tests/test_analog_cpu.py","docs/BOARDS.md","docs/images/boards.png","docs/MULTI_BOARD_TESTS.md"})
+REQUIRED.update({f"lab/forge_{m}.py" for m in (
+    "agent","avr","bus","checks","contract","cpu","elf","exchange","firmware","model","pinmap","probe","report",
+    "sdk","sources","store","team","trial","ui","wiring")})
+REQUIRED.update({f"tests/test_forge_{m}.py" for m in ("avr","core","delivery","pinmap","sdk","sources","wiring")})
+REQUIRED.update({"tools/forge_avr.cjs","tools/forge_worker.py","tools/check_forge_pages.py","tools/forge_showcase.py","assets/forge-trace.html",
+                 "assets/forge-wiring.html","firmware/forge/bench.cpp","firmware/forge/bench.h","docs/OPEN_HARDWARE.md",
+                 "docs/FORGE_PINMAP.md","docs/FORGE_SDK.md","docs/FORGE_SOURCES.md","docs/FORGE_WIRING.md",
+                 "docs/HARDWARE_TESTS.md","docs/images/discover.png","docs/images/forge-trace.png"})
 SKIP={".bench-team","data","photos","backups","manuals","samples","build","exports","revisions","sessions","systems","__pycache__",
       ".agents",".codex",".git",".venv",".check",".pytest_cache"}
 PRIVATE=re.compile(r"(?i)(?:\.env.*|\.netrc|id_rsa|credentials.*|chat.*\.json|auth\.json|inventory\.json|quotes\.json|"

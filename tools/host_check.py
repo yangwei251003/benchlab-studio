@@ -47,7 +47,7 @@ def test_host(exe,root):
         finally:bot.events.put(None)
     threading.Thread(target=listen,daemon=True).start()
     try:
-        bot._rpc("initialize",dict(clientInfo=dict(name="benchlabcheck",title="BenchLab check",version="3.3.0"),
+        bot._rpc("initialize",dict(clientInfo=dict(name="benchlabcheck",title="BenchLab check",version="3.4.0"),
                                    capabilities=dict(experimentalApi=True)))
         bot._send(dict(method="initialized",params={}))
         data=bot._rpc("skills/list",dict(cwds=[str(work)],forceReload=True))["data"]

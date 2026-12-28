@@ -70,6 +70,15 @@ def inspect_package(file):
 
 def restore(file,home=HOME):
     """Only restore editable inputs. Discard incoming receipts, traces, runtimes and media."""
+    if Path(file).is_file() and Path(file).stat().st_size<=MAX:
+        try:
+            with zipfile.ZipFile(file) as z:
+                hardware="benchlab-hardware.json" in z.namelist()
+        except zipfile.BadZipFile as exc:
+            raise ValueError("请提供有效的 BenchLab ZIP 文件。") from exc
+        if hardware:
+            from .forge_exchange import restore as receive
+            return receive(file,home)
     payload=inspect_package(file)
     info=json.loads(payload["project.json"])
     if not isinstance(info,dict) or not all(isinstance(info.get(k),str) for k in ("name","goal","target","kind")):

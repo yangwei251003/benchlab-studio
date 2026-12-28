@@ -63,6 +63,9 @@ def get_parts():
         cards[title]=dict(type="主控 · "+b.cpu+" · "+b.tool,voltage=b.volts+" 逻辑，USB 输入，板端 "+b.rail_pin,
             pins="工作台分配。输入 "+" / ".join(b.pins)+"。灯 "+" / ".join(b.lamps)+
                  f"。位置舵机 {b.pwm}，SCL {b.scl}，SDA {b.sda}。",note=b.fit+" "+b.boot,url=b.source,pdf="")
+    if (ROOT/'data'/'hardware-v1').is_dir():
+        from .forge_store import catalogue
+        cards.update(catalogue(ROOT))
     return {**read_json(BASE/'parts.json',{}),**cards,**read_json(ROOT/'data/custom.json',{})}
 def add_part(name,part):
     if not name.strip(): raise ValueError('请输入型号')

@@ -37,7 +37,7 @@ def initialize(profile):
     call("-c","from lab.desk import Desk;from lab.lesson import solve;assert '159.15' in solve('RC 10 kΩ 100 nF').value")
     if profile=="mcp":call("-I","tools/mcp_check.py")
     if profile in ("full","dev"):
-        call("-I","-c","import unicorn,moderngl,serial,sounddevice,cv2,glcontext")
+        call("-I","-c","import unicorn,lupa.lua54,moderngl,serial,sounddevice,cv2,glcontext")
         if os.name=="nt":call("-I","-c","from pygrabber.dshow_graph import FilterGraph")
     if profile=="dev":call("-I","-c","import pytest,pymupdf")
     print("环境已验证。外部程序请在工作台的环境检查中确认。",flush=True)

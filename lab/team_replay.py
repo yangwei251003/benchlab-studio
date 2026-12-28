@@ -11,16 +11,30 @@ from .hardware import stamp
 from .team_store import ROLES, NAMES, SECTIONS, ACTIVE
 
 
+# This mapping is also the public allow-list. Every record that can be
+# exported has a meaningful display label with no project-supplied text.
+EVENT_TITLES={
+    "update":"更新进展","dispatch":"分派任务","message":"交换核对意见","submit":"提交成果",
+    "return":"退回修订","failure":"发现异常","approve":"审核放行","accepted":"收到审签",
+    "publish":"同步到本地工程","run":"执行回放","correction":"校验未通过，正在订正","finish":"本轮结束",
+    "catalogue":"查询资料库与板卡索引","selection":"选定主控与开发工具","document":"取得原厂文档",
+    "page":"查阅原厂依据","lookup":"检索器件资料","links":"查找参考链接","retry":"核对查证问题",
+    "source":"提交原厂依据","sdk":"核验开发工具","tools":"工具准备完成","reuse":"复核资料卡",
+    "reuse_driver":"沿用已核验驱动","tested":"汇总台架结果","measure":"构建与回放",
+    "review":"独立审查","assignment":"接收任务","catalogued":"已录入硬件资料库",
+    "issue":"发现待处理项","warning":"核对警告","patch":"已复核局部修订","turn":"本次分工结束",
+    "probe":"隔离复现","pinout":"核对主控引脚","port_review":"复核总线声明",
+}
+
+
 def public_events(data):
     """Copy only typed, allow-listed event metadata. Never reuse arbitrary event text."""
     from .workshop_art import PHASE
     result=[]
-    kinds={"update","dispatch","submit","approve","accepted","message","return","failure","run","correction",
-           "publish","finish"}
     last=-1
     for row in data.get("events",[]):
         role,kind,phase,ms=[row.get(k) for k in ("role","kind","phase","ms")]
-        if role not in ROLES or phase not in PHASE or kind not in kinds:continue
+        if role not in ROLES or phase not in PHASE or kind not in EVENT_TITLES:continue
         if not isinstance(ms,int) or not last<=ms<=2_147_483_647 or ms<0:raise ValueError("回看时间无效。")
         last=ms
         result.append(dict(ms=ms,role=role,kind=kind,phase=phase,to=row["to"] if row.get("to") in ROLES else "",
@@ -80,6 +94,7 @@ def export_replay(data,dest):
     if dest.exists():raise FileExistsError("请另选名称，以免覆盖已有文件。")
     events=public_events(data)
     payload=dict(events=events,elapsed=events[-1]["ms"],sections=SECTIONS,phases=art.PHASE,active=ACTIVE,
+                 labels=EVENT_TITLES,
                  night=encode(1200,640,lambda p:art.room(p,False),scale=1.5),
                  day=encode(1200,640,lambda p:art.room(p,True),scale=1.5),station=sprites())
     template=(BASE/"assets/studio.html").read_text(encoding="utf8")

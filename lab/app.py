@@ -181,6 +181,7 @@ class Window(QMainWindow):
     def populate(self,selected):
         self.projects.blockSignals(True);self.projects.clear()
         for f in files():
+            if read_json(f).get("kind")=="forge":continue
             self.projects.addItem(f.parent.name+'    '+read_json(f)['name'],f.parent.name)
         self.projects.setCurrentIndex(max(0,self.projects.findData(selected)))
         self.projects.blockSignals(False);self.load_project()

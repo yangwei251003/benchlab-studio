@@ -3,7 +3,7 @@ import pytest
 from lab import challenge, pipeline
 from lab.evidence import check
 from lab.intake import catalogue
-from lab.team_replay import public_events
+from lab.team_replay import EVENT_TITLES, public_events
 
 
 def test_rc_and_loaded_network():
@@ -56,3 +56,12 @@ def test_independent_controller_crosses_thresholds():
     assert {1549,1550,1551,2549,2550,2551}<={val for step,val in v}
     for (cur,val),(nxt,_) in zip(v,v[1:]):
         assert nxt==(int(val>1550) if cur else int(val>=2550))
+
+
+def test_studio_forge_events_use_public_labels():
+    keys = ("probe", "turn", "catalogued", "pinout", "port_review", "reuse_driver")
+    source = [dict(role="code", phase="working", kind=k, ms=i, note="untrusted")
+              for i, k in enumerate((*keys, "private-event"))]
+    exported = public_events({"events": source})
+    assert [row["kind"] for row in exported] == list(keys)
+    assert all(EVENT_TITLES[row["kind"]].strip() and "note" not in row for row in exported)

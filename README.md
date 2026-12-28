@@ -2,7 +2,7 @@
 
 **在本地和 AI 一起做电子实验。** 从一道电路题到多模块课程设计，先看清每根线接到哪里，再拿编译出的固件检验自己的想法。
 
-[在线体验](https://yangwei251003.github.io/benchlab-studio/) · [下载源码](https://github.com/yangwei251003/benchlab-studio/releases/latest) · [安装](docs/INSTALL.md) · [给本地 Agent 的提示词](docs/INSTALL_AGENT.md) · [主控与工具](docs/BOARDS.md) · [操作手册](docs/USAGE.md) · [协作工坊](docs/TEAM.md) · [软件验收](docs/MULTI_BOARD_TESTS.md) · [参与开发](CONTRIBUTING.md)
+[在线体验](https://yangwei251003.github.io/benchlab-studio/) · [下载源码](https://github.com/yangwei251003/benchlab-studio/releases/latest) · [安装](docs/INSTALL.md) · [给本地 Agent 的提示词](docs/INSTALL_AGENT.md) · [新硬件与驱动](docs/OPEN_HARDWARE.md) · [主控与工具](docs/BOARDS.md) · [操作手册](docs/USAGE.md) · [协作工坊](docs/TEAM.md) · [软件验收](docs/TESTS.md) · [参与开发](CONTRIBUTING.md)
 
 ![BenchLab 桌面首页，可直接提问或从实例开始](docs/images/welcome.png)
 
@@ -21,6 +21,25 @@
 
 默认双击 `install.cmd` 安装完整版 Python 组件。外部工具、账号、驱动及真实硬件各自独立。没有编译器也能做计算、低通和分压实验。
 
+## 没有现成的主控或驱动
+
+[在线查看两套接线](https://yangwei251003.github.io/benchlab-studio/wiring.html) · [在虚拟总线上排查短读和写入异常](https://yangwei251003.github.io/benchlab-studio/hardware.html) · [3.4 验收记录](docs/HARDWARE_TESTS.md)
+
+在新对话勾选 **联网适配新硬件**，写明用途、已有器材、预算和通过标准。比如要记录一周温度，写清采样周期、存储、断线后要保留什么。也可以先在「硬件资料库 → 发现主控」查板卡、试一次编译，不用接设备或调用模型。
+
+![查询板卡的真实版本、程序空间与本机自检](docs/images/discover.png)
+
+| 想知道什么 | 在哪里看 |
+|---|---|
+| 为什么选这块板 | [板卡发现与工具安装](docs/FORGE_SDK.md)展示官方板型、内存、核心和编译工具 |
+| 模块应该怎么接 | [交互接线](https://yangwei251003.github.io/benchlab-studio/wiring.html)可以切换整机、面包板和 PCB，追踪单条电源或信号线 |
+| 驱动遇到错帧能恢复吗 | [打开故障回放](https://yangwei251003.github.io/benchlab-studio/hardware.html)，选择「写入拒绝」或「短读」，核对数据和返回值 |
+| 下次能否直接使用 | [硬件资料库](docs/OPEN_HARDWARE.md)按型号找原厂证据、接口、代码和适用范围，换板后必须重编译和复验 |
+
+在线页使用两件虚拟外设和真实目标指令的测试记录，可以在浏览器中独立操作。当前扩展流程覆盖受信 Arduino 官方 Arm 和经典 AVR 核心，支持通过 I²C、SPI、串行、GPIO、ADC、PWM 与 SD 端口编写新驱动。发现板型仍需编译、执行和审查。未知的工具链或物理接口可能需要增加适配器。详见[验证记录与支持边界](docs/HARDWARE_TESTS.md)。
+
+![在真实目标固件的总线回放中定位故障样本](docs/images/forge-trace.png)
+
 ## 主控让项目来选
 
 试试这个问题。
@@ -31,14 +50,14 @@
 
 ![按通道和逻辑电平观察哪些板卡适用](docs/images/boards.png)
 
-| 已支持板型 | 构建工具 | 验证与交付 |
+| 内置快速工作流 | 构建工具 | 验证与交付 |
 |---|---|---|
 | Arduino UNO R3 / Mega 2560 R3 | Arduino CLI | AVR8 周期函数回放，HEX |
 | Raspberry Pi Pico · RP2040 | Pico SDK + CMake + Ninja | Cortex-M0+ 周期函数回放，UF2 |
 | ESP32-C3-DevKitM-1 | PlatformIO | RISC-V 周期函数回放，分区清单与四份镜像 |
 | STM32F103C8/CB | Arm GCC | 从复位仿真指定外设，另有受保护的 ST-Link 路径 |
 
-前四种新板卡提供软件验证和文件交付，未开放实机写入。建模范围和未支持的外设见[板卡手册](docs/BOARDS.md)。
+表中前四种非 STM32 板卡提供软件验证和文件交付，未开放实机写入。建模范围和未支持的外设见[板卡手册](docs/BOARDS.md)。
 
 ![旋钮、信号保护、主控和独立动力支路相互对应](docs/images/analog.png)
 
@@ -83,9 +102,9 @@
 
 「观察室」里可以选工位、近看、切换昼夜和天气，拖动时间轴查看交接。角色是插画，动作跟随应用事件，观察不会操控任务。还可以[导出不含原始对话的离线回看网页](docs/TEAM.md)。本图来自离线模型替身演练。真实账号运行、模拟测试和未验证范围在[验收记录](docs/TESTS.md)中分列。
 
-### 没有现成模板时
+### 用已有主控开发自定义逻辑
 
-使用带板卡的「开放式主控」方向。团队或单个 Codex 会话都能按接口生成两版载板、驱动和预算，在独立文件中编写应用 C 逻辑和验证场景。按器件追线、逐帧看原码和输出、注入断屏再接入，也能导出单个可离线打开的互动网页。
+常规输入输出可以用带板卡的「开放式主控」方向。新协议或新模块可选[联网适配](docs/OPEN_HARDWARE.md)。团队或单个 Codex 会话都能按接口生成两版载板、驱动和预算，在独立文件中编写应用 C 逻辑和验证场景。按器件追线、逐帧看原码和输出、注入断屏再接入，也能导出单个可离线打开的互动网页。
 
 ![开放式 F103 的输入、滤波、PWM 指令与 I²C 像素](docs/images/io-replay.png)
 
@@ -111,12 +130,14 @@
 
 - `examples/four-stage.json` 是独立的四路五状态电路，可在「项目库 → 导入定义」使用。电阻、电容、负载、输入、引脚、灯数、动作次序、阈值和时间可按类型调整。[阅读格式与验证规则](docs/FORMAT.md)。
 - 14 个可编辑方向覆盖转接板、RC、直流分压及 STM32 定时、按键、模拟量控制。另有 1-Wire 身份板和仓储搬运车两个专用示例。原有模板继续按原板卡验证。
-- 开放式主控按板型组合数字输入、灯、位置舵机、SSD1306、旋钮或 HX711。新器件缺少驱动或可靠模型时可先做研究。通用图纸面向低压单面直插实验载板，复杂板的原生设计和制造检查需专业 EDA。
+- 内置流程可组合数字输入、灯、位置舵机、SSD1306、旋钮或 HX711。遇到其它型号可用[联网适配](docs/OPEN_HARDWARE.md)查证、开发与复验。通用图纸面向低压单面直插实验载板，复杂板的原生设计和制造检查需专业 EDA。
 - [命令行与可选 MCP、Skill](docs/INTEGRATIONS.md) 方便本地 Agent 复用。内置助手通过本机 Codex App Server 工作。桌面版不依赖外部 MCP 服务、API Key 或专用 Skill。
 
 ## 验证与安全
 
-四次真实 Codex 自动开发从空白新对话出发，首推方案分别选择了四种非 F103 板卡。团队验证了 83 个正式场景，另做 936 组独立输入复核。详见[方法、失败与限制](docs/MULTI_BOARD_TESTS.md)。这些试验没有接入实体设备。软件通过不能证明接线、电源、机构、制造或实物运行。装配与烧录前请读[安全与隐私](SECURITY.md)。
+[3.4 的验收](docs/HARDWARE_TESTS.md)覆盖独立安装、新板型发现、外设驱动、跨板复用和多模块项目。
+
+3.3 的四次真实 Codex 自动开发从空白新对话出发，首推方案分别选择了四种非 F103 板卡。团队验证了 83 个正式场景，另做 936 组独立输入复核。详见[方法、失败与限制](docs/MULTI_BOARD_TESTS.md)。这些试验没有接入实体设备。软件通过不能证明接线、电源、机构、制造或实物运行。装配与烧录前请读[安全与隐私](SECURITY.md)。
 
 初次进入还可以按[教学工作区步骤](docs/INSTALL.md)一次生成 8 个项目与 1 个系统。可独立导入[自定义模块转接板](examples/module-carrier.json)。
 

@@ -35,6 +35,9 @@ def strict(path):
 
 def sources(folder):
     folder=strict(folder)
+    if (folder/"forge.json").is_file():
+        from .forge_store import inputs
+        return inputs(folder)
     rows=list(PROTECTED)
     firmware=strict(folder/"firmware")
     if firmware.is_dir():
@@ -58,6 +61,28 @@ def exclusive(folder):
                 fcntl.flock(handle.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
         except OSError as exc:raise RuntimeError("这个工程已由另一个工作台运行。请在原窗口查看。") from exc
         yield
+
+
+def running_elsewhere(folder):
+    """Probe the existing OS lease without starting a worker or creating a file."""
+    path=strict(folder/TEAM/"lease")
+    if not path.is_file():
+        return False
+    try:
+        with path.open("r+b") as handle:
+            if os.name=="nt":
+                import msvcrt
+                msvcrt.locking(handle.fileno(),msvcrt.LK_NBLCK,1)
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(),msvcrt.LK_UNLCK,1)
+            else:
+                import fcntl
+                fcntl.flock(handle.fileno(),fcntl.LOCK_EX|fcntl.LOCK_NB)
+            return False
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
 
 
 def state_for(folder):
@@ -84,6 +109,10 @@ def snapshot_status(folder,data):
     """Return warning and a distinct revalidated flag. Never refresh prior sign-offs."""
     from . import evidence
     if data.get("status")!="completed":return "",False
+    if data.get("kind")=="forge":
+        from .forge_store import verified
+        ok,message=verified(folder)
+        return ("" if ok else message),False
     try:
         previous=data["inputs"]
         inputs=sources(folder)

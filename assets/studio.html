@@ -56,6 +56,8 @@ canvas{display:block;width:100%;aspect-ratio:1200/640;border-radius:16px;backgro
 #lineup button:disabled{cursor:default}
 #events{flex:1;overflow:auto;position:relative;scrollbar-width:thin;scrollbar-color:#446880 #13263a;min-height:125px;height:0}
 #events button{display:flex;align-items:baseline;gap:11px;width:100%;white-space:normal;text-align:left;border-radius:7px;border:1px solid transparent;background:transparent;font-weight:500;padding:7px;font-size:13px}
+#events button[hidden],#empty[hidden]{display:none}
+#scope{font-size:13px;padding:4px 9px}#empty{padding:10px 0;color:var(--muted);font-size:13px}
 #events button:hover,#events button.current{background:#223d56}
 #events time{color:#87ecd9;font:600 12px monospace}
 .details{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:12px 7px 0}
@@ -92,12 +94,12 @@ canvas{display:block;width:100%;aspect-ratio:1200/640;border-radius:16px;backgro
 <div class="tools"><h1>协作工坊</h1>
 <div class="flex"><button id="light">日景</button><button id="rain" aria-pressed="false">细雨</button><button id="zoom">近看</button><button id="motion">静帧</button><button id="full">放大</button></div></div>
 <canvas width="1800" height="960" id="room" tabindex="0" aria-label="工作室。单击选工位，双击近看，按 1 至 6 切换工位。">需要浏览器支持画布。</canvas>
-<div id="rail"><button id="play">播放</button><span id="position">00:00</span><input type="range" min="0" id="scrub" value="0" step="10" aria-label="实际事件时间"><span id="duration"></span><select id="speed" aria-label="倍速"><option value="1">1 ×</option><option value="4">4 ×</option><option value="10" selected>10 ×</option><option value="20">20 ×</option></select></div>
+<div id="rail"><button id="play">播放</button><span id="position">00:00</span><input type="range" min="0" id="scrub" value="0" step="1" aria-label="实际事件时间"><span id="duration"></span><select id="speed" aria-label="倍速"><option value="1">1 ×</option><option value="4">4 ×</option><option value="10" selected>10 ×</option><option value="20">20 ×</option></select></div>
 <div id="now"><b id="who">准备中</b><span id="summary"></span><button id="follow" aria-pressed="true">跟随交接</button></div>
 <div id="lineup" aria-label="点击跳到审签时刻"></div></section>
 <aside><div class="compact"><h2>六个工位</h2><span id="stat"></span></div>
 <div id="names"></div><div id="bio"><b id="title"></b><p id="duty"></p></div>
-<div class="compact"><h2>交接时刻</h2><small>点一条跳转</small></div><div id="events"></div>
+<div class="compact"><h2>交接时刻</h2><select id="scope" aria-label="筛选交接时刻"><option value="key">关键交接</option><option value="review">审查与放行</option><option value="fix">异常与返工</option><option value="all">全部事件</option></select></div><div id="events"><span id="empty" hidden>本次记录无匹配事件</span></div>
 </aside></div>
 <div class="details"><small>单击工位打招呼，双击近看。数字键 1–6 可切换，空格暂停。</small><small>实际事件时间 · 插画演绎 · 不包含原始对话和文件内容</small></div>
 </main>
@@ -113,11 +115,9 @@ const duties=[
  "先从用户需求提出验收条件，再独立设计功能和恢复场景。",
  "设计临界、持续、冲突、失联和故障输入，寻找反例。",
  "整理选购、装配、操作、排错和现场验收说明。",
- "本地软件台架，检查接线，执行 ARM 回放和复位对照。"];
+ "本地软件台架，检查接线，执行目标程序回放和故障对照。"];
 const stageKeys=Object.keys(data.sections);
-const text={dispatch:"分派任务",message:"交换核对意见",submit:"提交成果",return:"退回修订",failure:"发现异常",
- approve:"审核放行",accepted:"收到审签",publish:"同步到本地工程",run:"执行回放",correction:"校验未通过，正在订正",
- finish:"本轮结束",update:"更新进展"};
+const text=data.labels||{};
 const canvas=$("room"),ctx=canvas.getContext("2d"),S=canvas.width/1200,dMax=data.elapsed;
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let playing=false,motion=!reduced,day=false,rain=false,zoom=false,follow=true,ready=false;
@@ -127,7 +127,14 @@ let lastStill="";
 let cam={x:600,y:320,z:1},frame=0;
 const fmt=ms=>String(Math.floor(ms/60000)).padStart(2,"0")+":"+String(Math.floor(ms/1000)%60).padStart(2,"0");
 const button=(root,fn)=>{let el=document.createElement("button");el.type="button";el.onclick=fn;root.append(el);return el};
-function load(src){const i=new Image();i.src=src;imgs.push(i.decode());return i}
+// Let the browser decode animation frames as needed. Waiting on hundreds
+// of concurrent decode() calls can hold an otherwise ready room blank.
+function load(src){
+ const i=new Image();
+ imgs.push(new Promise((resolve,reject)=>{i.onload=resolve;i.onerror=reject}));
+ i.src=src;
+ return i
+}
 const bg=[load(data.night),load(data.day)];
 function mark(el,on){$(el).setAttribute("aria-pressed",String(on))}
 function focused(){
@@ -160,11 +167,11 @@ for(const k of stageKeys){
 function who(e){return crew[e.role].name+(e.to?" → "+crew[e.to].name:"")}
 function what(e){
  const label=e.section?data.sections[e.section]+" · ":"";
- return label+(e.kind==="update"?data.phases[e.phase]:text[e.kind])+(e.kind==="finish"?" · "+data.phases[e.phase]:"")
+ const phase=data.phases[e.phase]||"更新进展";
+ return label+(e.kind==="update"?phase:text[e.kind]||phase)+(["finish","tested"].includes(e.kind)?" · "+phase:"")
 }
 events.forEach((e,i)=>{
  if(e.kind==="approve"&&stageKeys.includes(e.section)){jumpAt[e.section]=e.ms;$(e.section).disabled=false}
- if(["update","run","accepted","publish"].includes(e.kind))return;
  let b=button($("events"),()=>{
   follow=false;mark("follow",false);jumpTo(e.ms);
   choose((e.kind==="dispatch"||e.kind==="return")&&e.to?e.to:e.role,false);
@@ -172,6 +179,21 @@ events.forEach((e,i)=>{
  });
  let t=document.createElement("time");t.textContent=fmt(e.ms);b.append(t,who(e)+"  "+what(e));map[i]=b;
 });
+function filterEvents(){
+ const scope=$("scope").value;
+ let visible=0;
+ events.forEach((e,i)=>{
+  const show=scope==="all"||(scope==="review"?["review","approve","tested","catalogued","finish"].includes(e.kind):
+    scope==="fix"?["retry","failure","correction","return","patch","issue","warning","probe"].includes(e.kind)||["failed","blocked"].includes(e.phase):
+    !["update","run","accepted","publish","page","lookup","document","links","sdk","measure","turn","assignment","catalogue","probe","retry"].includes(e.kind));
+  map[i].hidden=!show;
+  if(show)visible++;
+ });
+ $("empty").hidden=visible>0;
+ if(ready){index=-2;sync(false)}
+}
+$("scope").onchange=filterEvents;
+filterEvents();
 $("scrub").max=dMax;$("duration").textContent=fmt(dMax);
 const getStyle=state=>["blocked","failed","repairing"].includes(state)?"fix":
  data.active.includes(state)?"work":["accepted","completed"].includes(state)?"done":"rest";
@@ -186,7 +208,7 @@ function sync(anim){
  roles.forEach(k=>current[k]="idle");
  for(let n=0;n<=i;n++){
   const e=events[n];
-  current[e.role]=e.phase;if(map[n])last=n;
+  current[e.role]=e.phase;if(map[n]&&!map[n].hidden)last=n;
   if(e.kind==="approve"){approved.add(e.section);issues.delete(e.section)}
   if(e.kind==="return"){approved.delete(e.section);issues.add(e.section)}
   if(e.kind==="finish")for(const k of roles){
@@ -238,7 +260,7 @@ document.addEventListener("keydown",e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||["INPUT","SELECT"].includes(e.target.tagName))return;
  if(e.key>="1"&&e.key<="6"&&e.key.length===1)choose(roles[Number(e.key)-1]);
  if(e.key==="Escape"&&zoom)closeup();
- if(e.code==="Space"&&e.target.tagName!=="BUTTON"){e.preventDefault();toggle()}
+ if(e.code==="Space"&&!["BUTTON","SELECT","INPUT"].includes(e.target.tagName)){e.preventDefault();toggle()}
 });
 function dot(x,y,r,c){
  ctx.beginPath();ctx.fillStyle=c;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
@@ -337,6 +359,7 @@ choose("lead",false);
 $("summary").textContent="正在布置工位…";
 Promise.all(imgs).then(()=>{
  ready=true;sync(false);if(!bookmark()&&!reduced)playing=true;sync(false);draw();
+ canvas.dataset.ready="true";
  requestAnimationFrame(loop)
 }).catch(()=>{$("summary").textContent="未能加载本地插画。请用近期版本桌面浏览器打开完整文件。"});
 </script>

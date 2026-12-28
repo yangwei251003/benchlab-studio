@@ -68,6 +68,9 @@ def check(folder):
     """Never interpret a legacy simulation, a log string or operator ticks as a run."""
     from .workspace import read_json
     try:
+        if (folder/"forge.json").is_file():
+            from .forge_store import verified
+            return verified(folder)
         proof=read_json(folder/"build/receipt.json",{})
         if not proof:return False,"尚未运行当前工程的完整软件验证"
         if proof.get("source")!="software" or proof["input"]!=revision(folder):
@@ -94,7 +97,7 @@ def hardware_evidence(folder, data):
 def hardware_status(folder):
     from .workspace import read_json
     try:
-        if read_json(folder/"project.json",{}).get("kind") in ("passive","study"):return "未实测"
+        if read_json(folder/"project.json",{}).get("kind") in ("passive","study","forge"):return "未实测"
         data=read_json(folder/"data/readback.json",{})
         from .targets import project_board
         if not project_board(folder).legacy:return "未自动读回 · 须使用外部工具实测"

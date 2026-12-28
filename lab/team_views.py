@@ -279,6 +279,10 @@ class Viewer(QDialog):
         l.addLayout(row(label(SECTIONS[key],"section"),self.stamp,self.notice,None,button("关闭",self.close,"plain")))
         tabs=self.tabs=QTabWidget()
         l.addWidget(tabs,1)
+        if (folder/"forge.json").is_file():
+            from .forge_ui import show_stage
+            show_stage(tabs,folder,key,data,historical)
+            return
         if key=="plan":
             m=Model(folder) if not historical else None
             if m and m.report()["wiring_id"]==data["network"]["wiring_id"]:

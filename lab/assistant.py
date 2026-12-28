@@ -174,7 +174,12 @@ class Codex:
         messages={}
         status=''
         while True:
-            j=self._next(min(end,time.monotonic()+(18 if self.cancel.is_set() else 400)))
+            # A long structured tool call can be silent until the whole JSON
+            # argument is ready. Honour the explicit turn budget in that case.
+            wait_until=end if timeout else time.monotonic()+400
+            if self.cancel.is_set():
+                wait_until=min(wait_until,time.monotonic()+18)
+            j=self._next(wait_until)
             p=j.get('params',{})
             m=j.get('method')
             if p.get('threadId')!=self.tid: continue

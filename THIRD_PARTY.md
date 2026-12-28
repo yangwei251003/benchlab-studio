@@ -29,6 +29,12 @@ ST 的编译工具、调试器、嘉立创 EDA 专业版、Codex 和驱动由使
 
 [实验灵感](docs/MULTI_BOARD_TESTS.md) 只用于构思任务，未引入外部项目的代码、图纸或照片。
 
+## 原厂资料、开放硬件与测试夹具
+
+- 工作台源代码与原创的 `firmware/forge` 端口实现随仓库许可发布。生成固件可能包含核心库、运行时、[Arduino SD](https://github.com/arduino-libraries/SD) 及其它上游对象。分发用户工程、固件或包含运行时的安装包前，逐项核对所选版本的许可、归属、源代码和重新链接等义务。
+- 联网适配器调用用户本地的 [Arduino CLI](https://github.com/arduino/arduino-cli) 和[官方包索引](https://downloads.arduino.cc/packages/package_index.tar.bz2)。[Lupa 2.9](https://pypi.org/project/lupa/2.9/) 的包元数据为 MIT，运行环境使用 [Lua 5.4](https://www.lua.org/license.html)。另见 [Node.js](https://github.com/nodejs/node/blob/main/LICENSE) 与 [AVR8js](https://github.com/wokwi/avr8js) 的发行许可。源码包不打入上述第三方安装件、编译器或虚拟环境。
+- 公开交互样本来自 `tools/forge_showcase.py` 的虚拟端点与软件执行记录，源码可复现。第三方项目仅作为公开需求参考。厂商手册、用户工程、真实对话和运行缓存不进入公开仓库。资料页的引用应保持必要且简短，实际使用者按厂商条款取得原件。
+
 ## 协作工坊与采样器件
 
 工位、角色与城市背景由项目中的 Qt 绘制程序生成。网页回放使用项目绘制的图层及系统字体，不分发字体文件。功能截图来自本地的软件演练，未嵌入登录信息或聊天正文。

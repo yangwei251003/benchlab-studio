@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BenchLab · 总线回放</title>
+<style>
+:root{color-scheme:light;--ink:#143735;--dim:#506a68;--bg:#f0f5f3;--green:#096f5c;--light:#d8f5e8;--line:#dce7e4;--warn:#ad4816;--mono:Consolas,'SFMono-Regular',monospace}
+*{box-sizing:border-box}
+html{font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);background:var(--bg)}
+body{max-width:1630px;margin:auto;padding:26px 3vw}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:9px;padding:7px 12px;max-width:100%;min-width:0}
+button,select{cursor:pointer}button:hover{background:#e9f6ee;border-color:#9bc9b6}
+:focus-visible{outline:3px solid #d97817;outline-offset:2px}
+header{background:#113b39;color:#e8fff7;border-radius:20px;position:relative;isolation:isolate;overflow:hidden;padding:26px 32px 23px}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#54827e 1px,transparent 1px);background-size:16px 16px;mask-image:linear-gradient(115deg,transparent 20%,black);opacity:.62}
+header .signal{position:absolute;right:0;top:7%;height:80%;width:40%;z-index:-1;opacity:.88}
+#name{max-width:75%;text-wrap:balance}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(20px,2.1vw,33px);line-height:1.45;margin:9px 0 6px}h2{font-size:18px}h3{font-size:15px}
+.kicker{font:bold 12px/1.5 var(--mono);letter-spacing:2px;color:#7ae0bb}
+#version{font:13px/1.65 var(--mono);overflow-wrap:anywhere;color:#c7e6db}
+.pill{font:600 12px/1.8 "Microsoft YaHei UI",sans-serif;border-radius:7px;padding:3px 9px;color:var(--green);background:var(--light)}
+.pill.w{color:#804510;background:#fff1d7}
+.sub{color:var(--dim);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:15px 0}
+.stats article{padding:15px 20px}.stats b{font:bold clamp(19px,2vw,28px)/1.4 var(--mono);letter-spacing:-.6px;display:block}
+article,aside,section{background:white;border:1px solid var(--line);border-radius:15px;min-width:0}
+main{display:grid;grid-template-columns:minmax(248px,23%) minmax(0,1fr);gap:15px;align-items:start}
+section{padding:22px;display:flex;flex-direction:column;gap:18px}
+aside{padding:15px;position:sticky;top:14px}
+nav,.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav{padding:12px 0}nav button{flex:1;padding:6px 3px}
+button[aria-pressed=true]{color:white;background:var(--green);border-color:transparent}
+#q{width:100%;margin-bottom:10px}
+#list{overflow:auto;max-height:min(620px,62vh);scrollbar-width:thin}
+#list button{width:100%;border-color:transparent;text-align:left;padding:11px 10px;display:grid;grid-template-columns:24px auto;gap:1px 8px;overflow-wrap:anywhere;margin-bottom:3px}
+#list button span{color:var(--dim);font:13px/1.7 var(--mono)}
+#list button small{grid-column:2;color:var(--dim)}
+#list button[aria-current=true]{background:#e4f7ee;border-color:#93ceb3;color:var(--green)}
+.head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.scope{background:#103733;border-radius:14px;color:#d6fcf0;padding:14px 18px}
+.scope small{color:#9fcdc1}
+#chart{width:100%;height:115px;display:block;margin:6px 0}
+#legend{font:12px/1.6 var(--mono);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+ul{padding:0;margin:0;display:flex;gap:8px;flex-wrap:wrap;list-style:none}
+li{padding:3px 9px;background:#eff6f3;color:#254c44;border-radius:6px;font:12px/1.7 var(--mono)}
+li.warn{color:var(--warn);background:#fff2e8}
+#events{max-height:285px;overflow:auto;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;text-align:left;white-space:nowrap;border-collapse:collapse;font:13px/1.6 var(--mono)}
+td,th{padding:8px 12px;border-bottom:1px solid #ecf1ef}
+th{background:#eef5f2;position:sticky;top:0;font-weight:600;font-family:"Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--dim)}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.active{background:#e6f8f0}tr.fault{color:var(--warn)}
+td button{color:inherit;font:inherit;border:0;padding:0;background:transparent}
+.break td{border-top:2px dashed #9cb8b4}
+pre{margin:0;font:13px/1.7 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;max-height:245px;overflow:auto;border-radius:10px;background:#eff5f3;color:#1b4c44;padding:14px}
+#packet{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#packet>*{min-width:0}#packet pre{margin-top:7px}
+details{border-top:1px solid var(--line);padding-top:14px;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}details p{margin:8px 0}
+footer{padding:19px 0;font-size:13px;color:var(--dim)}
+[hidden]{display:none!important}
+@media(max-width:860px){body{padding:13px}header,section{padding:18px}header .signal{opacity:.18}#name{max-width:none}
+.stats{grid-template-columns:1fr 1fr;gap:9px}main{grid-template-columns:1fr}aside{position:static}#list{max-height:205px}#packet{grid-template-columns:1fr}}
+@media(max-width:470px){.stats article{padding:11px}h2{font-size:16px}#version{font-size:11px}.scope{padding:10px}}
+@media print{body{padding:0}.scope,header{print-color-adjust:exact}aside,button{display:none}main{display:block}#events,pre{overflow:visible;max-height:none}table{font-size:10px}section{padding:12px}td,th{padding:3px}}
+</style>
+<header>
+<svg class="signal" viewBox="0 0 610 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+ <g fill="none" stroke-width="2.5" stroke-linejoin="round">
+ <path stroke="#307867" d="M110 40h90v44h43v-44h24v44h38v-44h25v44h43v-44h30v44h48v-44h220"/>
+ <path stroke="#6cdab3" d="M50 108h104v28h29V62h70v48h51v27h32V62h24v75h60V62h35v46h99V62h80"/>
+ <circle fill="#ffca6e" stroke="#ffca6e" cx="253" cy="110" r="5"/><circle fill="#6cdab3" stroke="#6cdab3" cx="455" cy="108" r="5"/>
+ </g>
+</svg>
+<div class="kicker">BENCHLAB &nbsp; / &nbsp; BUS INSPECTOR</div>
+<h1 id="name"></h1><p id="version"></p>
+</header>
+<div class="stats" id="stats"></div>
+<main>
+<aside>
+<div class="head"><h2>场景库</h2><span id="qty" class="pill"></span></div>
+<nav id="switch"><button aria-pressed="true">全部</button><button>功能</button><button>压力</button></nav>
+<input id="q" type="search" placeholder="搜索场景或接口" aria-label="搜索场景或接口">
+<div id="list" role="group" aria-label="回放场景"></div>
+</aside>
+<section>
+<div>
+<div class="head"><h2 id="case"></h2><span class="pill w">指令仿真 · 实物待测</span></div>
+<p class="sub" id="meta"></p>
+</div>
+<div class="scope">
+<div class="head"><strong>总线活动</strong><small id="chartHint">选取记录查看字节</small></div>
+<svg id="chart" role="img" aria-label="回放时序记录" preserveAspectRatio="none"></svg>
+<div id="legend"><span>0 ms</span><span style="color:#79e2bc">● 收到　</span><span style="color:#8cbfff">● 发出　</span><span style="color:#ffbf72">● 错误 / 短写</span><span id="duration"></span></div>
+</div>
+<ul id="calls"></ul>
+<div class="head"><h3 id="caption">采样事务</h3>
+<div class="flex"><select id="ops" aria-label="按操作过滤"></select><button id="abnormal" aria-pressed="false">错误与短写</button><button id="csv">导出采样 CSV</button></div></div>
+<div id="events"><table><thead><tr><th>距启动 ms</th><th>操作</th><th>参数 / 文件</th><th>发出 B</th><th>收到 B</th><th>结果</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="empty" hidden>当前采样无匹配记录。可更换操作或关闭仅错误筛选。</p>
+<div id="packet"><div><h3>TX　发送内容</h3><pre id="tx"></pre></div><div><h3>RX　接收内容</h3><pre id="rx"></pre></div></div>
+<div id="files" hidden><div class="head" style="margin-bottom:10px"><h3>虚拟存储内容</h3><select id="selectFile" aria-label="选择数据文件"></select></div><pre id="file"></pre></div>
+<div class="sub">统计含全部事务。表中跳过空串口轮询，保留首尾、代表性操作、错误、短写和恢复样本。长序列只保留部分记录，序号间隔不表示空闲。每笔最多展示发送 96 B、接收 64 B。错误返回可能是用例主动注入，须结合断言判断。</div>
+<details><summary>验证范围与完整摘要</summary><p id="method"></p><pre id="finger"></pre></details>
+</section>
+</main>
+<footer>BenchLab Studio　·　离线报告　/　目标固件的应用与驱动在 CPU 模型上运行。总线、存储及外部响应由脚本模拟，不代表上电、通信时序或电气性能已经实测。</footer>
+<script>
+
+'use strict';
+const id=s=>document.getElementById(s), text=(k,v)=>id(k).textContent=v, fmt=v=>v.toLocaleString('zh-CN');
+function node(tag,val,cls){
+  const el=document.createElement(tag);
+  if(val!==undefined) el.textContent=val;
+  if(cls) el.className=cls;
+  return el;
+}
+const unpack=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+const data=JSON.parse(unpack('@@DATA@@')), cases=data.cases, total=key=>cases.reduce((s,c)=>s+c[key],0);
+text("name",data.title+" · 总线回放");
+text("version",data.board+'　/　'+data.platform+" @ "+data.version);
+for (const [value,title] of [[cases.length,"独立场景"],[total('checks'),"通过断言"],[total('transactions'),"总线事务"],[total('ticks'),"调度次数"]]){
+  const el=node("article");el.append(node('b',fmt(value)),node('span',title,'sub'));id("stats").append(el);
+}
+let active=cases[0], which='全部', errors=false, filtered=[], selected;
+function populate(){
+  const needle=id("q").value.trim().toLowerCase();
+  id("list").replaceChildren();
+  let n=0;
+  cases.forEach((c,i)=>{
+    if((which!=="全部"&&which!==c.suite)||![c.name,...Object.keys(c.calls),...Object.keys(c.files)].join(' ').toLowerCase().includes(needle))return;
+    const b=node("button");
+    b.append(node("span",String(i+1).padStart(2,'0')),node("strong",c.name),node("small",c.suite+' · '+fmt(c.checks)+" 项断言"));
+    b.setAttribute("aria-current",String(c===active));
+    b.onclick=()=>{active=c;[...id('list').children].forEach(x=>x.setAttribute("aria-current",String(x===b)));show()};
+    id("list").append(b);
+    n++;
+  });
+  if(!n)id("list").append(node("p","没有匹配项，试试其它关键字。","sub"));
+  text("qty",n+" / "+cases.length);
+}
+id("q").oninput=populate;
+for(const button of id('switch').children)button.onclick=()=>{
+  which=button.textContent;
+  for(const other of id("switch").children)other.setAttribute("aria-pressed",String(other===button));
+  populate();
+  const first=id("list").querySelector("button");
+  if(first) first.click();
+};
+function file(){
+  const f=active.files[id("selectFile").value];
+  text("file",f?fmt(f.bytes)+" B · SHA-256 "+f.sha256+"\n\n"+unpack(f.prefix)+(f.bytes>1024?"\n… 仅显示前 1 KiB":""):"");
+}
+id('selectFile').onchange=file;
+function show(){
+  const c=active;
+  text("case",c.name);
+  text("meta",c.suite+"　/　步长 "+fmt(c.step)+" ms　/　"+fmt(c.transactions)+" 笔事务　/　"+fmt(c.checks)+" 项断言"+(c.detects_silence?"　/　已检出静默反例":""));
+  text("duration",fmt(c.duration)+" ms");
+  text("method","初始计数 "+c.start+" ms。全程发送 "+fmt(c.tx)+" B，接收 "+fmt(c.rx)+" B。静默反例关闭整个应用，观察末尾断言能否检出缺失输出。");
+  text("finger","交付镜像　"+fmt(data.bytes)+" B\n静态 RAM 和保留区域　"+fmt(data.used)+" / "+fmt(data.ram)+" B\nBIN SHA-256\n"+data.image+"\n全量事务 SHA-256\n"+c.trace_sha256);
+  id("calls").replaceChildren();
+  for(const [k,n] of Object.entries(c.calls)){
+    const fault=c.errors[k],short=(c.short||{})[k];
+    id("calls").append(node("li",k+" × "+n+(fault?" / 返回错误 "+fault:"")+(short?" / 短写 "+short:""),(fault||short)?"warn":""));
+  }
+  const ops=Array.from(new Set(c.trace.map(x=>x.op)));
+  id("ops").replaceChildren(new Option("全部操作",""),...ops.map(o=>new Option(o,o)));
+  const storage=Object.keys(c.files);
+  id("files").hidden=!storage.length;
+  id("selectFile").replaceChildren(...storage.map(v=>new Option(v,v)));
+  if(storage.length)file();
+  errors=false;relist();
+}
+function draw(){
+  const s=id("chart"), w=850, h=112;
+  s.setAttribute("viewBox","0 0 "+w+" "+h);
+  s.replaceChildren();
+  function svg(tag,attrs){
+    const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+    s.append(el);return el;
+  }
+  for(let n=0;n<11;n++)svg("line",{x1:6+n*83.8,x2:6+n*83.8,y1:6,y2:h-4,stroke:"#23514d"});
+  for(let y of [20,55,90])svg("line",{x1:6,x2:844,y1:y,y2:y,stroke:"#47746e"});
+  const bins=active.activity||[];
+  text("chartHint",bins.length?"底色为全程分布 · 圆点为可选样本":"仅首尾采样 · 中间区间未保留");
+  if(bins.length){
+    const peaks=[0,1,2].map(i=>Math.max(1,...bins.map(b=>b[i])));
+    for(let i=0;i<bins.length;i++){
+      for(let k=0;k<3;k++){
+        const value=bins[i][k];
+        if(!value)continue;
+        const strength=Math.sqrt(value/peaks[k]);
+        const bar=svg("rect",{x:6+i*838/bins.length,y:[20,55,90][k]-13*strength,width:838/bins.length-.5,
+                       height:26*strength,fill:["#79e2bc","#8cbfff","#ffbf72"][k],opacity:.42});
+        const title=document.createElementNS(s.namespaceURI,"title");
+        title.textContent=Math.floor(active.duration*i/bins.length)+" ms 起 · "+["收到 ","发出 ","错误或短写 "][k]+value+(k===2?" 次":" B");
+        bar.append(title);
+      }
+    }
+  }
+  for(const e of filtered){
+    const x=6+838*e.ms/active.duration;
+    const y=(e.status<0||e.short)?90:e.rx?20:55;
+    const color=(e.status<0||e.short)?"#ffbf72":e.rx?"#79e2bc":"#8cbfff";
+    if(e===selected)svg("line",{x1:x,x2:x,y1:5,y2:108,stroke:"white","stroke-dasharray":"3 4"});
+    const pt=svg("circle",{cx:x,cy:y,r:6,fill:color,stroke:e===selected?"white":"#113b39","stroke-width":e===selected?3:1,cursor:"pointer"});
+    const tip=document.createElementNS(s.namespaceURI,"title");
+    tip.textContent=e.ms+" ms · "+e.op+" → "+e.status;pt.append(tip);
+    pt.onclick=()=>select(e,true);
+  }
+}
+function dump(hex,len){
+  if(!hex)return "—";
+  const chars=hex.match(/../g);
+  const pretty=chars.map(h=>{let b=parseInt(h,16);return (b>=32&&b<127)?String.fromCharCode(b):b===10?'\n':'·'}).join('');
+  return chars.map((b,i)=>(i&&!(i%16)?'\n':'')+b.toUpperCase()).join(" ")+"\n\n"+pretty+(len>chars.length?"\n… 共 "+len+" B":"");
+}
+function select(e,scroll){
+  selected=e;
+  [...id('rows').children].forEach((r,i)=>{
+    r.classList.toggle('active',filtered[i]===e);
+    if(scroll&&filtered[i]===e)r.scrollIntoView({block:"nearest"});
+  });
+  text("tx",e?dump(e.tx,e.size):'—');text("rx",e?dump(e.rx,e.status):'—');
+  draw();
+}
+function relist(){
+  const op=id('ops').value;
+  filtered=active.trace.filter(e=>(!op||e.op===op)&&(!errors||e.status<0||e.short));
+  id("abnormal").setAttribute("aria-pressed",String(errors));
+  id("rows").replaceChildren();
+  text('caption',"采样事务　"+filtered.length+" / "+active.trace.length);
+  for(const e of filtered){
+    const line=node("tr");
+    const time=node("td"),b=node("button",e.ms);
+    time.append(b);line.append(time);
+    const args=e.file||(e.op==='i2c'?'0x'+e.a.toString(16).toUpperCase():e.a+' / '+e.b);
+    for(const value of [e.op,args,e.size,e.rx?e.status:0,e.status<0?'错误 '+e.status:e.short?'短写 '+e.status:e.recovered?'恢复 '+e.status:e.status])line.append(node("td",value));
+    if(e.status<0||e.short)line.classList.add('fault');
+    if((e.seq&&filtered.indexOf(e)>0&&e.seq>filtered[filtered.indexOf(e)-1].seq+1)||(!e.seq&&active.trace.indexOf(e)===30&&active.trace.length===42))line.classList.add('break');
+    line.onclick=()=>select(e,false);
+    id("rows").append(line);
+  }
+  id("empty").hidden=filtered.length!==0;
+  id("csv").disabled=!filtered.length;
+  id("events").scrollTop=0;
+  select(filtered[0],false);
+}
+id("ops").onchange=relist;
+id("abnormal").onclick=()=>{errors=!errors;relist()};
+id("csv").onclick=()=>{
+  const fields=['seq','ms','op','a','b','file','status','short','recovered','size','limit','tx','rx'];
+  const csv=[fields.join(','),...filtered.map(e=>fields.map(k=>e[k]).join(','))].join('\r\n');
+  const anchor=node('a');anchor.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  anchor.download='trace-'+String(cases.indexOf(active)+1)+'.csv';anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(anchor.href),1000);
+};
+populate();show();
+</script>
+</html>

@@ -153,6 +153,8 @@ def project_board(folder):
             raise ValueError("主控定义格式不正确。")
         return data
     info = read("project.json")
+    if info.get("kind")=="forge" or (root/"forge.json").exists():
+        raise ValueError("新硬件工程使用独立编译与端口台架，禁止进入 SWD 写入流程。")
     key = info.get("board", "f103")
     b = board(key)
     if info and (str(info.get("target", "")).replace(" ", "") != b.name.replace(" ", "")

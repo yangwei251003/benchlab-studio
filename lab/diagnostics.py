@@ -30,6 +30,7 @@ def inspect_runtime(run_cli=False,home=HOME):
     features=[
         ("桌面与图纸",True,[("PySide6.QtWidgets","PySide6-Essentials"),("markdown","Markdown"),("numpy","numpy"),("shapely.geometry","shapely")]),
         ("可选 MCP 接口",False,[("mcp.server.fastmcp","mcp")]),
+        ("开放硬件台架",False,[("lupa.lua54","lupa")]),
         ("ARM 指令仿真",False,[("unicorn","unicorn")]),
         ("三维视图",False,[("moderngl","moderngl"),("glcontext","glcontext")]),
         ("PDF 读写",True,[("pypdf","pypdf")]),

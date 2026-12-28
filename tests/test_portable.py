@@ -69,3 +69,31 @@ def test_project_skill_references_public_commands():
         assert "bench.py "+command in text
         assert command in parser().format_help()
     assert (BASE/"integrations/bench_mcp.py").is_file()
+
+
+
+@pytest.mark.skipif(not all(find_program(t) for t in ("arm-none-eabi-gcc","arm-none-eabi-objcopy")),
+                    reason="Arm GNU required")
+def test_f103_nested_path_build_matches_short_project(tmp_path,monkeypatch):
+    import shutil
+    from lab import hardware
+    short=tmp_path/"short"
+    long=tmp_path.joinpath(*(["测试路径 firmware project"]*12))
+    assert len(str(long))>260
+    origin=BASE/"projects/001/firmware"
+    called=[]
+    actual=hardware.run
+    def log(cmd,cwd,*args,**kwargs):
+        called.append(Path(cwd))
+        assert not Path(cwd).is_relative_to(long)
+        assert not any(str(long) in str(s) for s in cmd)
+        return actual(cmd,cwd,*args,**kwargs)
+    monkeypatch.setattr(hardware,"run",log)
+    for project in (short,long):
+        shutil.copytree(origin,project/"firmware")
+        hardware.build(project)
+        assert hardware.current_build(project)
+    assert len(called)==6 and all(not p.exists() for p in called)
+    for ext in ("bin","hex","elf"):
+        assert (short/("build/app."+ext)).read_bytes()==(long/("build/app."+ext)).read_bytes()
+    assert set(f.name for f in (long/"build").iterdir())=={"app.elf","app.bin","app.hex","app.map","result.json"}

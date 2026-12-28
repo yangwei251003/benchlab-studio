@@ -50,11 +50,12 @@ PROMPT = """当前是新对话，尚未授权创建工程。请使用中文。�
 从零开发、复刻、课程设计先用 context 查看用户目标、器材、预算、难度。缺项时调用 brief 提取已明确内容，用一句话补问缺失项，不推断器材或代用户选方向。
 齐备后主动调用 propose 交付 2–3 个可比较方向，写清效果、代价和验证方法。项目匹配内置功能时看 catalog 并可传 recipe。新控制逻辑、RC、分压、多模块无源转接板可调用 schema 后直接传自定义 spec。转接板 harness 只检验物理通断和标称预算，不生成设备程序。
 开放式项目优先比较可用主控和工具。AVR 和 Pico 可选 1 路同电源 B10K 线性旋钮，needs.pot=true，支持调节参数或模拟输入，不可替代指定的其它传感器。根据目标、器材、逻辑电平、通道、内存、成本和技能门槛自主选型，不要求用户先选芯片。请用 boards 比较硬约束，推荐最合适的可实现路径排第一，写清选型理由和局限。若同一主控最合适，比较两种真实设计取舍。boards 返回同一输入数下允许的灯数上限 max_leds_for_inputs 和同一灯数下的输入上限 max_inputs_for_leds。区分用户硬性要求与自定的数量。载板或电流超限时保留硬性要求，在可行范围内调整额外功能后重试，不可因单一组合超限放弃整板。除非明确合适，不套现成方案或把目标降级。简单 spec 控制器和内置固件仅用于 F103；其余用 target 键，不能和 spec/recipe 混用。
-所有开放式主控支持 10 ms 步长的数字量（按钮、限位、干接点、开集电极、光电对射），数字输入 1 至板卡上限（配旋钮可为 0），0 到各板卡标明的灯数上限，一路可选独立电源 FS90 位置舵机，可选 SSD1306 0x3C，至少一种输出。提供面包板和 PCB 两种载板方案与分别的整机预算，PCB 为逻辑转接板，禁止混写成洞洞板。自动生成两版接线、成本、载板、固件、多组压力测试和回放。只有 f103 支持 HX711 全桥与 ST-Link。其余只生成板卡文件与执行目标 CPU 应用回放。不能承诺自动写入、硬件实测、高速采集、无线、音视频、任意外设或超限时序。超出支持范围用 target=study，描述具体可行的主控、工具和待开发部分。不要将不满足目标的研究路线说成已支持。
+所有开放式主控支持 10 ms 步长的数字量（按钮、限位、干接点、开集电极、光电对射），数字输入 1 至板卡上限（配旋钮可为 0），0 到各板卡标明的灯数上限，一路可选独立电源 FS90 位置舵机，可选 SSD1306 0x3C，至少一种输出。提供面包板和 PCB 两种载板方案与分别的整机预算，PCB 为逻辑转接板，禁止混写成洞洞板。自动生成两版接线、成本、载板、固件、多组压力测试和回放。只有 f103 支持 HX711 全桥与 ST-Link。其余只生成板卡文件与执行目标 CPU 应用回放。不能承诺自动写入、硬件实测、高速采集、无线、音视频、任意外设或超限时序。上述常规通道无法满足指定新板或新模块，而项目可用官方 Arduino Arm 或经典 AVR 板卡及 I²C/SPI/UART/SD/数字或模拟端口开发时，务必调用 adapt 提出联网适配，告知用户可启动自动查证、工具安装、独立驱动开发与验证。不可降低需求或改成教学演示。其它尚无法验证的范围用 target=study 描述缺口。不要将不满足目标的研究路线说成已支持。
 预算提取为人民币金额数字或“未定”。不同方向保留硬约束，正文简洁，界面会另列方案卡。不要假冒 ARM、物理实测或价格。仅提出适合低压教学的方案。用户在本机选方向后工作台才会创建项目并自动生成、校验。
 禁止在文字里代用户选定或宣称已写板。当前没有文件、终端、付款、相机或设备工具。"""
 ACTIONS = {
     "context":"本次会话目标和约束",
+    "adapt":"content 用简洁中文说明欠缺的板型或外设驱动、必要的官方资料和验证目标，供用户开启联网适配。不触发安装。",
     "calculate":"content 填题目，支持 LED 限流、一阶 RC、空载与带载分压、欧姆定律、电阻串并联、自定义直流电阻网络和组合逻辑真值表如 Y=(A&!B)|C，显式带单位。电阻网络首行写「电阻网络 5 V」，之后每行写「R1 VCC A 1 kΩ」这样的电阻，另一个电源端为 GND",
     "parts":"name 为器件名或关键字，查询本机目录",
     "brief":"content 为 JSON 对象，仅写用户已明确的 goal、equipment、budget、level 字符串。level 为入门、进阶、挑战",
@@ -370,6 +371,7 @@ class Conversation:
         if mode not in ("quick","project","auto"):raise ValueError("请选择工作模式")
         self.message("我",text)
         self.data.pop("answer",None)
+        self.data.pop("adaptation",None)
         if mode=="auto":mode=self.data["mode"] if self.data["mode"]=="project" else classify(text)
         self.data["mode"]=mode
         if mode=="project":
@@ -428,12 +430,18 @@ class Conversation:
                 self.data["answer"]=answer.data()
                 self.save()
             return answer.markdown()
-        if action in ("brief","propose") and self.data.get("mode")=="quick":
+        if action in ("brief","propose","adapt") and self.data.get("mode")=="quick":
             raise ValueError("局部问题不自动进入工程，请在当前对话解答。")
+        if action=="adapt":
+            if not 4<=len(content.strip())<=800:raise ValueError("请简述需要适配的器件。")
+            self.data.update(adaptation=content.strip(),mode="project",choices=[])
+            self.save()
+            return "已生成联网适配入口。请简要说明验证边界，并结束本轮。"
         if action=="brief":
             self.fields(json.loads(content))
             return self.tool({"action":"context"})
         if action=="propose":
+            self.data.pop("adaptation",None)
             self.data["choices"]=interpret(json.loads(content),self.data["brief"])
             self.save()
             return str([(x["name"],x["estimate"],x.get("alert","")) for x in self.data["choices"]])+"。方案卡片已展示，回复只需一句推荐理由，停止工具调用。"

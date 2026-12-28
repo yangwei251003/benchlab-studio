@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QComboBox,QFrame,QSizePolicy,QListWidget,QListWid
 from .style import button,label,box,row
 from .observer import Watch,Cinema,clock,DESCRIPTION,ORDER
 from .workshop_art import PHASE
-from .team_store import (TEAM,ROLES,NAMES,SECTIONS,ACTIVE,state_for,snapshot_status,efficiency)
+from .team_store import (TEAM,ROLES,NAMES,SECTIONS,ACTIVE,state_for,snapshot_status,efficiency,running_elsewhere)
 from .team import Director
 from .team_project import audit_copy
 from .team_views import Criteria,Viewer
@@ -57,6 +57,9 @@ class StudioPage(QWidget):
         self.data={}
         self.last_version=None
         self.tkey=None
+        self.follower=QTimer(self)
+        self.follower.setInterval(1800)
+        self.follower.timeout.connect(self.follow_external)
         self.folders=folders
         self.setStyleSheet(THEME)
         main=QVBoxLayout(self);main.setContentsMargins(0,0,0,0);main.setSpacing(10)
@@ -132,9 +135,11 @@ class StudioPage(QWidget):
         self.entries.currentItemChanged.connect(self.read_event)
         self.body=QPlainTextEdit();self.body.setReadOnly(True);self.body.setFixedHeight(115)
         self.jump=button("回看此刻",self.rewind,"plain")
+        self.reference=button("对应原文",self.inspect_document,"plain")
+        self.reference.hide()
         self.replay_out=button("导出离线回放",self.save_replay,"plain")
         self.replay_out.setToolTip("本机生成单个网页。只保留工位、交接类型、状态和时刻，隐去项目与对话内容。")
-        ll.addLayout(row(self.filter,label("任务与交接","muted"),None,self.jump,self.replay_out))
+        ll.addLayout(row(self.filter,label("任务与交接","muted"),None,self.reference,self.jump,self.replay_out))
         ll.addWidget(self.entries,1);ll.addWidget(self.body)
         self.pages=[self.watch,self.board,self.log]
         for item in self.pages:main.addWidget(item)
@@ -190,10 +195,20 @@ class StudioPage(QWidget):
             open_path(dest.parent)
         self.desk.run("本机绘制工位动画并整理交接时间轴…",lambda:export_replay(record,path),ready)
 
+    def inspect_document(self):
+        item=self.entries.currentItem()
+        if item:
+            e=item.data(Qt.UserRole)
+            if e.get("document"):
+                self.desk.page_dialog(e["document"],e.get("page",1))
+
     def read_event(self,item,*_):
+        self.reference.setVisible(False)
         if not item:return
         e=item.data(Qt.UserRole)
-        extra=("　/　r"+str(e["rev"])+"  "+e["sha"][:12]) if e.get("sha") else ""
+        self.reference.setVisible(bool(e.get("document")))
+        extra=("　/　r"+str(e["rev"])) if e.get("rev") else ""
+        if e.get("sha"):extra+="    "+e["sha"][:12]
         self.body.setPlainText(clock(e["ms"])+"   "+display_name(e)+extra+"\n\n"+e["note"])
 
     def rewind(self):
@@ -234,10 +249,28 @@ class StudioPage(QWidget):
         self.stats.setText(f"已结束模型任务的并发峰值 {metrics['peak']}　 ·　重叠 {metrics['overlap']/1000:.1f} 秒　 ·　台架为本地程序，独立计时。"
                            "首批审签仅表示材料可读，最终报告还需所有检查通过。")
 
+    def follow_external(self):
+        if not self.isVisible() or self.desk.team_busy(self.folder):
+            return
+        try:
+            fresh=state_for(self.folder)
+            self.feed(fresh)
+            for dlg,source in tuple(self.desk.previews.items()):
+                if source==self.folder:dlg.follow(fresh)
+            for dlg,source in tuple(self.desk.screens):
+                if source==self.folder:dlg.view.feed(fresh)
+        except (OSError,RuntimeError,ValueError):
+            self.badge.setText("正在等待另一窗口完成保存…")
+
     def feed(self,data,active=False):
         self.data=data
+        other=(not active and self.folder is not None and data.get("status") in ("running","starting")
+               and running_elsewhere(self.folder))
+        if other and not self.follower.isActive():self.follower.start()
+        elif not other and self.follower.isActive():self.follower.stop()
+        active=active or other
         if self.mode==0:self.watch.feed(data)
-        token=(len(data.get("events",[])),active,data.get("status"))
+        token=(len(data.get("events",[])),active,other,data.get("status"))
         if token==self.last_version:return
         self.last_version=token
         state=data.get("status","idle")
@@ -245,7 +278,20 @@ class StudioPage(QWidget):
         self.warning,renewed=snapshot_status(self.folder,data) if self.folder and not active else ("",False)
         cards=data.get("cards",{})
         scope=data.get("scope")
-        self.goals.setVisible(bool(scope))
+        forge=data.get("kind")=="forge"
+        drafts=set()
+        if forge:
+            for e in data.get("events",[]):
+                if e["kind"] in ("submit","reuse_driver") and e.get("worker"):
+                    drafts.add(e.get("section") or "code")
+                if e["kind"]=="tested":drafts.add("rig")
+            facts=sum(e["kind"] in ("source","reuse") for e in data["events"])
+            self.goals.setText(f"研发进度  ·  {facts} 份依据" if facts else "研发进度")
+            self.goals.setToolTip("查看已交接的原厂依据、草稿与返修记录。只有带勾的成果已审。")
+            title=data.get("title")
+            if title and self.menu.currentIndex()>=0:
+                self.menu.setItemText(self.menu.currentIndex(),self.folder.name+"   "+title)
+        self.goals.setVisible(bool(scope) or forge)
         if scope:
             approved_design=cards.get("plan",{}).get("approved")
             self.goals.setText(("验收目标  " if approved_design else "验收草案  ")+str(len(scope["criteria"])))
@@ -256,16 +302,21 @@ class StudioPage(QWidget):
         self.state.setText("历史快照" if self.warning else "本版复测通过" if renewed else
                            STATES.get(state,"待命")+"   "+str(approved)+"/7" if self.folder else "只读观察")
         self.action.setText("暂停开发" if active else "继续开发" if state in ("blocked","paused") else "新对话")
-        self.action.setEnabled(not active or not self.desk.team_job.cancel.is_set())
+        self.action.setEnabled(not other and (not active or not self.desk.team_job.cancel.is_set()))
+        if other:
+            self.state.setText("另一窗口运行中 · "+str(approved)+"/7")
+            self.action.setText("只读跟随")
         self.action.setToolTip("只影响当前协作任务。暂停会保留已提交的成果，继续会使用本机 Codex 额度。" if active or state in ("paused","blocked") else "在新对话里选择协作方案")
+        if other:self.action.setToolTip("由另一工作台执行。可观察进度，请在原窗口暂停。")
         for k,b in self.steps.items():
             item=cards.get(k,{})
             ready=item.get("approved",False)
             role=data.get("roles",{}).get("lead" if k=="plan" else k,{})
             issue=item.get("returned") or role.get("phase")=="failed"
             pending=item or (role.get("phase") in ACTIVE)
-            b.setEnabled(ready)
-            b.setText(("旧 " if self.warning else "✓ " if ready else "! " if issue else "· " if pending else "")+ABBR[k])
+            draft=not self.warning and not ready and (k in drafts or (forge and k=="plan" and facts))
+            b.setEnabled(ready or draft)
+            b.setText(("旧 " if self.warning else "✓ " if ready else "稿 " if draft else "! " if issue else "· " if pending else "")+ABBR[k])
             b.setToolTip((item.get("short","")+"\n"+item["reason"]+"\n点开只读快照") if ready else
                          item.get("returned") or item.get("short","") or role.get("note","尚未放行"))
             b.setProperty("state","issue" if self.warning else "ready" if ready else "issue" if issue else "doing" if pending else "pending")
@@ -296,6 +347,8 @@ class StudioPage(QWidget):
 
     def preview(self,k):
         try:
+            if self.data.get("kind")=="forge" and (k=="scope" or not self.data.get("cards",{}).get(k,{}).get("approved")):
+                return self.desk.forge_progress(self.folder,self.data,k)
             if k=="scope":
                 dlg=Criteria(self.desk,self.data)
             else:
@@ -349,14 +402,20 @@ class TeamPages:
             elif self.screen!="team" and not self.working:
                 self.banner_message("协作工坊   /   "+snap.get("title","")+"   ·   "+snap.get("reason",""),snap["status"]=="completed")
 
-    def start_team(self,folder,*,resume=False,copy=False):
+    def start_team(self,folder,*,resume=False,copy=False,attachment=None):
         if self.working:return
         if self.team_busy():return self.banner_message("已有后台任务。可切到协作工坊查看，结束或暂停后再开始另一项。")
         if not self.bot:
-            return self.connect_bot(lambda:self.start_team(folder,resume=resume,copy=copy))
+            return self.connect_bot(lambda:self.start_team(folder,resume=resume,copy=copy,attachment=attachment))
         try:
-            if copy:folder=audit_copy(folder)
-            job=self.team_job=Director(folder,self.models.currentText(),resume=resume)
+            from .forge_store import is_forge
+            if is_forge(folder):
+                from .forge_team import Forge
+                if copy:raise ValueError("请用硬件资料库的复用入口。")
+                job=self.team_job=Forge(folder,self.models.currentText(),resume=resume,attachment=attachment)
+            else:
+                if copy:folder=audit_copy(folder)
+                job=self.team_job=Director(folder,self.models.currentText(),resume=resume)
             self.active=folder
             job.begin()
             self.team_timer.start()

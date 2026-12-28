@@ -21,6 +21,12 @@ def parser():
     select=boards.add_mutually_exclusive_group()
     select.add_argument("--needs",type=Path,help="选型条件 JSON")
     select.add_argument("--test",choices=BOARDS,help="实际编译与回放指定板卡，不读取设备")
+    hardware=cmd.add_parser("hardware",help="查官方板卡目录或在临时目录自检，默认离线")
+    h=hardware.add_mutually_exclusive_group(required=True)
+    h.add_argument("--discover",metavar="QUERY",help="板名、架构名、芯片名或 all")
+    h.add_argument("--test",metavar="FQBN",help="从查询结果复制准确的板型标识，执行编译及回放")
+    h.add_argument("--library",action="store_true",help="列出本机核准的主控及驱动版本")
+    hardware.add_argument("--online",action="store_true",help="允许更新索引和按需安装官方工具")
     cmd.add_parser("schema",help="电路定义格式")
     cmd.add_parser("projects",help="列出当前工作区的项目")
     cmd.add_parser("examples",help="首次添加两个内置示例，保留已有目录")
@@ -48,6 +54,8 @@ def parser():
                        ("io-plan","检查或应用开放 I/O 配置"),("report","导出已验证 I/O 工程的离线 HTML")):
         q=cmd.add_parser(name,help=help_)
         q.add_argument("id",help="项目编号，如 003")
+        if name=="verify":
+            q.add_argument("--online",action="store_true",help="开放硬件复测时按原版本从官方补齐工具")
         if name=="io-plan":
             q.add_argument("file",type=Path,help="开放式 I/O JSON")
             q.add_argument("--apply",action="store_true",help="写入并保留旧版本，默认只试算")
@@ -73,6 +81,18 @@ def load_spec(path):
 
 def execute(a):
     action=a.command
+    if action=="hardware":
+        from contextlib import redirect_stdout
+        from lab import forge_store as store,forge_sdk as sdk
+        from lab.forge_probe import exercise
+        with redirect_stdout(sys.stderr):
+            if a.library:
+                entries,issues=store.inventory(HOME)
+                return dict(rows=[{k:v[k] for k in ("id","kind","part","project","links","fqbn","version")}
+                                  for v in entries.values()],issues=issues)
+            if a.test is not None:
+                return exercise(a.test,online=a.online,notify=print)
+            return sdk.discover(a.discover,online=a.online)
     if action=="boards":
         if a.test:
             from lab.target_check import exercise
@@ -144,6 +164,11 @@ def execute(a):
         print("已保留项目 "+p.name+"，可用 verify "+p.name+" 再次运行。",file=sys.stderr)
         action="verify"
     else:p=by_id(a.id)
+    if (p/"forge.json").is_file():
+        from contextlib import redirect_stdout
+        from lab.forge_exchange import command
+        with redirect_stdout(sys.stderr):
+            return command(p,a)
     if action=="verify":
         result=pipeline.run_pipeline(p)
         return dict(id=p.name,status=result["status"],summary=result["summary"],steps=result["steps"],physical=False)

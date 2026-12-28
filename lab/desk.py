@@ -26,6 +26,7 @@ from .resistive import BRIDGE
 from .pipeline import run_pipeline,materialise
 from .system_ui import SystemPages
 from .team_ui import TeamPages
+from .forge_ui import ForgePages
 from .review import overview,observe,export
 from .evidence import check
 from .spec import SCHEMA,examples,parse
@@ -104,7 +105,7 @@ class CircuitEditor(QDialog):
         self.accept()
 
 
-class Desk(QMainWindow,SystemPages,TeamPages):
+class Desk(QMainWindow,SystemPages,TeamPages,ForgePages):
     dispatch=Signal(object)
     def __init__(self):
         super().__init__()
@@ -138,6 +139,7 @@ class Desk(QMainWindow,SystemPages,TeamPages):
         for key,name,icon,action in (
            ("home","工作台","home",self.landing),("history","对话记录","robot",self.history),
            ("projects","项目库","folder",self.projects),("team","协作工坊","wave",self.team_page),
+           ("hardware","硬件资料库","parts",self.hardware_page),
            ("systems","系统集成","board",self.systems_page),("environment","环境检查","parts",self.environment)):
             b=button("   "+name,action,"nav",icon);b.setCheckable(True);self.nav[key]=b;menu.addWidget(b)
         menu.addSpacing(18);menu.addWidget(label("   最近项目","railText"))
@@ -146,7 +148,7 @@ class Desk(QMainWindow,SystemPages,TeamPages):
         self.manual=button("   使用指南",self.help_page,"nav","log")
         menu.addWidget(self.manual)
         menu.addSpacing(6)
-        menu.addWidget(label("    STUDIO   /   3.3","railVer"))
+        menu.addWidget(label("    STUDIO   /   3.4","railVer"))
         menu.addSpacing(3)
         body,self.layout_main=box("landing",0,0)
         split.addWidget(body,1)
@@ -286,7 +288,9 @@ class Desk(QMainWindow,SystemPages,TeamPages):
     def update_recent(self):
         while self.recent.count():
             a=self.recent.takeAt(0)
-            if a.widget():a.widget().deleteLater()
+            if a.widget():
+                a.widget().hide()
+                a.widget().deleteLater()
         for f in sorted(files(),key=lambda f:(f.parent/"activity.log" if (f.parent/"activity.log").exists() else f).stat().st_mtime,reverse=True)[:3]:
             info=read_json(f)
             title=f.parent.name+"   "+trim(info["name"],8)
@@ -294,6 +298,16 @@ class Desk(QMainWindow,SystemPages,TeamPages):
             b.setToolTip(f.parent.name+"   "+info["name"])
             b.setAccessibleName(b.toolTip())
             self.recent.addWidget(b)
+        self.fit_recent()
+
+    def fit_recent(self):
+        n=min(3,max(1,(self.height()-560)//47))
+        for i in range(self.recent.count()):
+            self.recent.itemAt(i).widget().setVisible(i<n)
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        if hasattr(self,"recent"):self.fit_recent()
 
     def heading(self,kicker,title,detail=""):
         h,l=box("landing",0,5)
@@ -305,9 +319,9 @@ class Desk(QMainWindow,SystemPages,TeamPages):
     def landing(self):
         if self.working or self.book.currentIndex()!=0:return
         l=self.page("home","实验空间    /    工作台")
-        self.session=None;self.attachment=None
+        self.session=None;self.attachment=None;self.forge_preferred=""
         l.addWidget(self.heading("BENCHLAB    /    STUDIO","今天想做什么实验？",
-              "直接提问，或从设计目标开始。复杂工程会先比较方案，等你选定再动手。"))
+              "直接提问或比较方案。遇到新主控和模块，可让团队查阅原厂资料、补齐工具和验证驱动。"))
         self.composer(l)
         l.addLayout(row(label("从实例开始","section"),None,button("主控与工具",lambda:open_boards(self),"plain","board"),
                         button("查看项目库",self.projects,"plain","arrow")))
@@ -353,6 +367,8 @@ class Desk(QMainWindow,SystemPages,TeamPages):
         top.addWidget(self.auto_team)
         top.addSpacing(9)
         top.addWidget(self.ai);c.addLayout(top)
+        self.forge_mode=QCheckBox("联网适配新硬件")
+        self.forge_mode.setToolTip("仅本轮。允许查公开型号、从 Arduino 官方源安装板卡工具，经典 AVR 另从 Node.js 和 npm 安装固定版本的回放工具，均使用独立目录、编译和回放。本机 Codex 会处理需求与厂商资料并消耗额度。不会写入设备。")
         self.entry=Entry()
         self.entry.setPlaceholderText("描述想做的装置、已有器材和预算。主控还没定？让 Codex 比较板卡与开发工具…"
                   if not self.session else "补充条件，或继续追问…")
@@ -364,11 +380,17 @@ class Desk(QMainWindow,SystemPages,TeamPages):
         self.attach.setToolTip("选择参考图。只在明确发给 Codex 时传送，图片将转为无元数据的 JPEG。")
         self.send=button("发送",self.submit,"primary","send")
         self.send.setMinimumWidth(95)
-        self.send_hint=label("本地计算   ·   Enter 发送，Shift + Enter 换行","small")
+        self.send_hint=label("本地计算   ·   Enter 发送，Shift + Enter 换行","small",True)
         def hint(*_):
             available=self.mode.checkedId()!=1
             self.auto_team.setEnabled(available)
             if not self.ai.isChecked() or not available:self.auto_team.setChecked(False)
+            self.forge_mode.setEnabled(available)
+            if not available or not self.auto_team.isChecked():self.forge_mode.setChecked(False)
+            if self.forge_mode.isChecked():
+                self.send.setText("适配并开发")
+                self.send_hint.setText("仅本轮 · 允许下载官方工具、消耗 Codex 额度 · 不写板")
+                return
             automatic=self.auto_team.isChecked()
             self.send.setText("发送并开发" if automatic else "发送")
             self.send_hint.setText("仅本轮  ·  多次使用 Codex 额度  ·  不操作实物" if automatic else
@@ -376,10 +398,14 @@ class Desk(QMainWindow,SystemPages,TeamPages):
         def auto_change(checked):
             if checked:self.ai.setChecked(True)
             hint()
+        def forge_toggle(checked):
+            if checked:self.auto_team.setChecked(True)
+            hint()
+        self.forge_mode.toggled.connect(forge_toggle)
         self.auto_team.toggled.connect(auto_change)
         self.mode.idToggled.connect(hint)
         self.ai.toggled.connect(hint);hint()
-        c.addLayout(row(self.attach,None,self.send_hint,12,self.send))
+        c.addLayout(row(self.attach,4,self.forge_mode,None,self.send_hint,8,self.send))
         l.addWidget(item)
 
     def photo(self):
@@ -420,6 +446,7 @@ class Desk(QMainWindow,SystemPages,TeamPages):
             self.connect_bot(self.submit);return
         automatic=self.auto_team.isChecked() and use_ai and self.mode.checkedId()!=1
         if automatic and self.team_busy():return self.banner_message("已有团队在开发，待它停止或完成后再自动启动。")
+        expand=automatic and self.forge_mode.isChecked()
         mode="project" if automatic else self.mode_keys[self.mode.checkedId()]
         session=self.session or Conversation(self.home)
         try:session.receive(text,mode)
@@ -427,7 +454,9 @@ class Desk(QMainWindow,SystemPages,TeamPages):
         self.entry.clear()
         self.session=session
         self.draft.pop(session.key,None);self.draft.pop("home",None)
-        if not use_ai:
+        if expand:
+            self.start_adaptation(session,preferred=getattr(self,"forge_preferred",""))
+        elif not use_ai:
             session.local()
             self.conversation(session)
         else:self.ask_ai(session,automatic=automatic)
@@ -461,6 +490,7 @@ class Desk(QMainWindow,SystemPages,TeamPages):
             self.attachment=None
             self.conversation(session)
             if not automatic or cancelled.is_set() or self.closing:return
+            if session.data.get("adaptation"):return
             if not proposed.is_set():
                 self.banner_message("本轮尚未生成新方案，不会自动启动。可补充条件后继续。")
                 return
@@ -554,6 +584,8 @@ class Desk(QMainWindow,SystemPages,TeamPages):
             l.addWidget(button("已选定方向，继续工程 "+folder.name,lambda:self.detail(folder),"primary","arrow"))
             l.addStretch();return
         if project_mode:
+            if d.get("adaptation"):
+                self.adapt_prompt(l,session)
             self.requirements(l)
             if d["choices"]:
                 self.options(l)
@@ -714,24 +746,44 @@ class Desk(QMainWindow,SystemPages,TeamPages):
         self.query=field("搜索工程","搜索名称、编号或实验目标")
         l.addWidget(self.query)
         self.cards=[]
+        to_verify=[]
         for f in reversed(files()):
             p=f.parent;info=read_json(f)
             frame,c=box("card",16,10)
             name,goal=info["name"],info.get("goal","")
             prefix="示例" if p.name in ("001","002") else "项目"
-            ok,summary=check(p)
+            if info.get("kind")=="forge":
+                status_label=label("核对中…","quiet")
+                to_verify.append((p,status_label))
+            else:
+                ok,summary=check(p)
+                status_label=label("软件已验证" if ok else "待验证","badge" if ok else "quiet")
             c.addLayout(row(label(prefix+"   "+p.name,"quiet"),label(trim(name,48),"section",True),None,
-                   label("软件已验证" if ok else "待验证","badge" if ok else "quiet")))
+                   status_label))
             c.addWidget(label(trim(goal,155) or "尚未填写目标","muted",True))
-            c.addLayout(row(label(info.get("target","自定义"),"ok",True),None,
-                   button("进入工作区",lambda x=p:self.engine_for(x),"plain","board"),
-                   button("查看进度",lambda x=p:self.detail(x),"","arrow")))
+            if info.get("kind")=="forge":
+                c.addLayout(row(label(info.get("target","开放硬件"),"ok",True),None,
+                    button("协作工坊",lambda x=p:self.team_page(x),"plain","robot") if (p/".bench-team/journal.json").is_file() else None,
+                    button("查看工程",lambda x=p:self.detail(x),"","arrow")))
+            else:
+                c.addLayout(row(label(info.get("target","自定义"),"ok",True),None,
+                       button("进入工作区",lambda x=p:self.engine_for(x),"plain","board"),
+                       button("查看进度",lambda x=p:self.detail(x),"","arrow")))
             self.cards.append((frame,(p.name+name+goal).lower()))
             l.addWidget(frame)
         if not self.cards:l.addWidget(label("暂无项目，可从新对话开始。","muted"))
         l.addLayout(row(button("打开个人目录",lambda:open_path(self.home),"plain","folder"),None))
         l.addStretch()
         self.query.textChanged.connect(lambda t:[c.setVisible(t.lower() in s) for c,s in self.cards])
+        if to_verify:
+            def show(results):
+                for (_,badge),(ok,note) in zip(to_verify,results):
+                    badge.setText("软件已验证" if ok else "待验证")
+                    badge.setToolTip(str(note))
+                    badge.setObjectName("badge" if ok else "quiet")
+                    badge.style().unpolish(badge);badge.style().polish(badge)
+            paths=[p for p,_ in to_verify]
+            self._inspect_hardware(lambda:[check(p) for p in paths],show)
 
     def open_sample(self,code):
         path=self.home/"projects"/code
@@ -776,6 +828,7 @@ class Desk(QMainWindow,SystemPages,TeamPages):
         if self.team_busy(folder):return self.team_page(folder)
         try:
             if folder.resolve().parent!=(self.home/"projects").resolve() or not folder.name.isdecimal():raise ValueError("项目路径无效")
+            if read_json(folder/"project.json",{}).get("kind")=="forge":return self.forge_detail(folder)
             status=overview(folder)
         except Exception as exc:
             self.interrupted(exc);return
@@ -1146,6 +1199,7 @@ class Desk(QMainWindow,SystemPages,TeamPages):
     def engine_for(self,folder,tab=0,page=None,chat=False,*,develop=False,case=None):
         if self.working:return
         if self.team_busy(folder):return self.team_page(folder)
+        if read_json(folder/"project.json",{}).get("kind")=="forge":return self.detail(folder)
         from .app import Window
         if self.engine and not self.leave_engine():return
         if not (folder/"project.json").exists():return self.banner_message("项目已移动，原文件夹未找到。")

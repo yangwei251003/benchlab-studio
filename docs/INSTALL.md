@@ -2,7 +2,7 @@
 
 先确定需要的功能。做课程题、看装配图、生成 PDF 图册或做低通和分压时，基础版就够。打算运行示例车、连接仪器或编译 ARM 程序时，选择完整版并按下表准备对应软件。
 
-3.2 沿用现有安装档位。开放式控制器需要完整版（`full`）、Arm GNU Toolchain 和 Unicorn。想只读离线 HTML 可直接使用浏览器。升级前保留项目目录，旧的验证记录可能因验证程序版本变化失效。检查源码后，在原编号重跑验证。
+3.4 新增联网适配与硬件资料库。请用 `full` 或 `dev` 安装 Python 组件，再按所选平台准备工具。想只读离线 HTML 可直接使用浏览器。升级前保留项目目录，旧的验证记录可能因验证程序版本变化失效。检查源码后，在原编号重跑验证。
 
 ## 最短安装路径
 
@@ -20,6 +20,12 @@
 | `.\install.cmd mcp` | 给外部 Agent 增加只读工具 | core 加 [MCP 锁定版本](../requirements-mcp.txt)，使用官方 Python SDK 1.30.0，安装后直接跑 stdio 客户端测试 |
 
 这些配置可以叠加。运行 core 不会移除已有的 full 组件。要从干净环境复测，请用全新源码目录。安装器不改全局 PATH、驱动、MCP 注册表、全局 Skill 或云账号。无 `py` 时批处理尝试已在 PATH 中的 `python`。也可明确指定可信的 3.12 解释器执行 `python -X utf8 tools/bootstrap.py full`。
+
+## 使用陌生板卡和总线模块
+
+打开「硬件资料库 → 发现主控」。联网查询只查板卡来源或下载板型定义。点击「联网补齐并自检」，或在新对话勾选「联网适配新硬件」再发送，才进行对应工具安装。默认独立目录为 `%USERPROFILE%\.benchlab-tools\forge`。官方核心使用 [Arduino CLI 1.2.0](https://github.com/arduino/arduino-cli/releases/tag/v1.2.0) 和[签名包索引](https://downloads.arduino.cc/packages/package_index.tar.bz2)，按实际板型选择编译器和核心。需要存储时用 [Arduino SD 1.3.0](https://github.com/arduino-libraries/SD)。程序执行端使用 [Unicorn](https://www.unicorn-engine.org/) 或经典 AVR 的 [Node.js 24.15.0 x64](https://nodejs.org/en/blog/release/v24.15.0) 与 [AVR8js 0.21.2](https://github.com/wokwi/avr8js)。AVR 回放组件位于同一工具根下的 `node` 和 `node_modules/avr8js`。无需全局 npm 安装。独立场景使用 [Lupa 2.9](https://pypi.org/project/lupa/2.9/) 内的 Lua 5.4，由 `full` 或 `dev` 安装。
+
+首次联网前请先阅读[安装来源与工具边界](FORGE_SDK.md)。若只做一条路径，只装对应组件。运行一次 `bench.py hardware --test` 自检后，再根据[操作指南](OPEN_HARDWARE.md)发起真实工程。
 
 ## 主控工具按需安装
 

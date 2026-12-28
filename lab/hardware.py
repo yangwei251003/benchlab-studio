@@ -106,16 +106,34 @@ def build(project,origin=BASE,destination=None):
     if any(f.resolve().parent!=source.resolve() for f in src): raise ValueError('源文件链接无效')
     gcc=binary('arm-none-eabi-gcc')
     obj=binary('arm-none-eabi-objcopy')
-    # Never run model-supplied build scripts. Use the fixed runtime and linker.
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
+    # CreateProcess and the Arm toolchain may reject long Windows paths,
+    # even when Python can open the same files. Use a short private build
+    # directory and fixed relative names. The project can be on another drive.
+    with tempfile.TemporaryDirectory(prefix="bl-arm-") as tmp:
+        work=Path(tmp)
+        private=work/"firmware"
+        runtime=work/"runtime"
+        private.mkdir()
+        runtime.mkdir()
+        for f in [*src,*source.glob("*.h")]:
+            shutil.copyfile(f,private/f.name)
+        for name in ("bench.h","start.c","f103.ld"):
+            shutil.copyfile(base/name,runtime/name)
+        if input_digest(work)!=inputs or any((base/f.name).read_bytes()!=f.read_bytes() for f in runtime.iterdir()):
+            raise RuntimeError("准备编译时源码发生变化，请重新编译")
+        local=[Path("firmware")/f.name for f in checked_sources(work)]
         run([gcc,'-mcpu=cortex-m3','-mthumb','-std=gnu11','-Os','-ffreestanding','-fno-builtin','-ffunction-sections','-fdata-sections',
-             '-Wall','-Wextra','-Werror','-nostdlib','-Wl,--gc-sections,-Map=app.map',f'-Wl,--defsym=__flash_start={origin}','-T',base/'f103.ld','-I',base,'-I',source,base/'start.c',*src,'-lgcc','-o','app.elf'],tmp)
+             '-Wall','-Wextra','-Werror','-nostdlib','-Wl,--gc-sections,-Map=app.map',f'-Wl,--defsym=__flash_start={origin}','-T','runtime/f103.ld','-I','runtime','-I','firmware','runtime/start.c',*local,'-lgcc','-o','app.elf'],tmp)
         for kind,suffix in [('binary','bin'),('ihex','hex')]:
             run([obj,'-O',kind,'app.elf','app.'+suffix],tmp)
         data=(Path(tmp)/'app.bin').read_bytes()
         vectors(data,origin)
         if input_digest(project)!=inputs:raise RuntimeError('编译期间源码发生变化，请重新编译')
-        for f in Path(tmp).glob('app.*'): replace_file(f,out/f.name)
+        with tempfile.TemporaryDirectory(dir=out) as stage:
+            names=("app.elf","app.hex","app.bin","app.map")
+            for name in names:shutil.copyfile(work/name,Path(stage)/name)
+            if input_digest(project)!=inputs:raise RuntimeError('保存前源码发生变化，请重新编译')
+            for name in names:replace_file(Path(stage)/name,out/name)
     report={'target':'STM32F103C8/CB','origin':hex(origin),'bytes':len(data),'sha256':digest(data),'at':stamp(),
             'source_sha256':inputs,'elf_sha256':digest((out/'app.elf').read_bytes())}
     tmp_report=out/('result-'+stamp()+'.tmp')
